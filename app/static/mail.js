@@ -2,7 +2,7 @@
 // ---------- Post: Ordner | Liste | Lesen | Schreiben ----------
 const mail = { sel: new Set(), lastPick: null, accounts: [], unread: 0, folderId: null, filter: "all", q: "", items: [], offset: 0, more: false,
                current: null, msg: null, timer: null, syncPoll: null, compose: null };
-const ROLE_ICON = { inbox: "📥", sent: "📤", drafts: "📝", trash: "🗑️", junk: "🚫", archive: "🗄️", all: "🗂️", "": "📁" };
+const ROLE_ICON = { inbox: "inbox", sent: "send", drafts: "file-pen", trash: "trash-2", junk: "ban", archive: "archive", all: "folders", "": "folder" };
 const ROLE_NAME = { inbox: "Posteingang", sent: "Gesendet", drafts: "Entwürfe", trash: "Papierkorb", junk: "Spam", archive: "Archiv",
                     all: "Alle Nachrichten" };
 
@@ -29,7 +29,7 @@ async function refreshFolders() {
   document.title = (mail.unread ? `(${mail.unread}) ` : "") + (state.title || "Postfach");
   renderTree();
   const syncing = mail.accounts.some(a => a.syncing);
-  $("syncBtn").innerHTML = syncing ? '<span class="spin">↻</span><span class="lbl"> Abruf …</span>' : '↻<span class="lbl"> Abrufen</span>';
+  $("syncBtn").innerHTML = ic("refresh-cw", syncing ? "spin" : "") + `<span class="lbl">${syncing ? "Abruf …" : "Abrufen"}</span>`;
   if (syncing && !mail.syncPoll) {
     mail.syncPoll = setTimeout(async () => {
       mail.syncPoll = null;
@@ -43,21 +43,21 @@ function renderTree() {
   let h = "";
   if (!mail.accounts.length) {
     h = `<p class="muted small" style="padding:8px">Noch kein Mailkonto eingerichtet.</p>
-         <button class="mini" onclick="showTab('accounts')" style="margin:0 8px">＋ Konto hinzufügen</button>`;
+         <button class="mini" onclick="showTab('accounts')" style="margin:0 8px">${ic("plus")}Konto hinzufügen</button>`;
   } else {
-    h += `<a data-folder="" class="${mail.folderId === null && !mail.q ? "on" : ""}"><span class="ic">📥</span>
+    h += `<a data-folder="" class="${mail.folderId === null && !mail.q ? "on" : ""}">${ic("inbox")}
           ${multi ? "Alle Posteingänge" : "Posteingang"}${mail.unread ? `<span class="n">${mail.unread}</span>` : ""}</a>`;
     for (const a of mail.accounts) {
-      const st = a.syncing ? '<span class="st spin" title="wird abgerufen">↻</span>' : a.last_error ? '<span class="st" style="color:var(--bad)" title="Abruffehler">⚠</span>' : "";
+      const st = a.syncing ? `<span class="st" title="wird abgerufen">${ic("refresh-cw", "spin")}</span>` : a.last_error ? `<span class="st bad" title="Abruffehler">${ic("triangle-alert")}</span>` : "";
       h += `<h4><span class="dot" style="background:${esc(a.color)}"></span><span title="${esc(a.email)}">${esc(a.name)}</span>${st}</h4>`;
-      if (a.last_error) h += `<div class="accerr" data-accerr="${a.id}" title="${esc(a.last_error)}">⚠ ${esc(a.last_error.slice(0, 80))}</div>`;
+      if (a.last_error) h += `<div class="accerr" data-accerr="${a.id}" title="${esc(a.last_error)}">${ic("triangle-alert")} ${esc(a.last_error.slice(0, 80))}</div>`;
       if (!a.folders.length && !a.last_error) h += '<div class="muted small" style="padding:2px 8px">wird eingerichtet …</div>';
       for (const f of a.folders) {
         if (f.role === "inbox" && !multi) continue;  // steht schon oben
         const depth = f.role ? 0 : (f.name.split(f.delimiter || "/").length - 1);
         const label = f.role ? folderName(f) : f.name.split(f.delimiter || "/").pop();
-        h += `<a data-folder="${f.id}" class="${mail.folderId === f.id ? "on" : ""} ${depth ? "sub" : ""}" style="${depth > 1 ? `padding-left:${8 + depth * 14}px` : ""}">
-          <span class="ic">${ROLE_ICON[f.role] || "📁"}</span><span>${esc(label)}</span>${f.unread && !["sent", "trash", "junk", "all"].includes(f.role) ? `<span class="n">${f.unread}</span>` : ""}</a>`;
+        h += `<a data-folder="${f.id}" class="${mail.folderId === f.id ? "on" : ""} ${depth ? "sub" : ""}" style="${depth > 1 ? `padding-left:${8 + depth * 16}px` : ""}">
+          ${ic(ROLE_ICON[f.role] || "folder")}<span>${esc(label)}</span>${f.unread && !["sent", "trash", "junk", "all"].includes(f.role) ? `<span class="n">${f.unread}</span>` : ""}</a>`;
       }
     }
   }
@@ -114,7 +114,7 @@ function renderList() {
       <span class="bar" style="background:${multi ? esc(i.account_color) : "transparent"}"></span>
       <input type="checkbox" class="sel" data-sel="${i.id}" ${mail.sel.has(i.id) ? "checked" : ""} title="auswählen (Umschalt = Bereich)" aria-label="auswählen">
       <span class="who" title="${esc(i.from_addr)}">${esc(who)}</span>
-      <span class="when">${listDate(i.date)}<span class="marks">${i.has_attachments ? " 📎" : ""}${i.answered ? " ↩" : ""}${i.flagged ? ' <span class="star">★</span>' : ""}</span></span>
+      <span class="when">${listDate(i.date)}<span class="marks">${i.has_attachments ? ic("paperclip") : ""}${i.answered ? ic("reply") : ""}${i.flagged ? ic("star", "star") : ""}</span></span>
       <span class="subj">${esc(i.subject || "(kein Betreff)")}</span>
       <span class="snip">${esc(i.snippet || "")}</span></div>`;
   }).join("") + (mail.more ? '<button class="more" id="moreBtn">Ältere laden</button>' : "");
@@ -154,7 +154,7 @@ function updateBulkBar() {
   const a = accs.size === 1 ? mail.accounts.find(x => x.id === [...accs][0]) : null;
   $("bulkMove").disabled = !a;
   $("bulkMove").title = a ? "verschieben" : "Verschieben geht nur mit Mails aus einem Konto";
-  $("bulkMove").innerHTML = '<option value="">📁 …</option>' + (a ? a.folders.map(f =>
+  $("bulkMove").innerHTML = '<option value="">Verschieben …</option>' + (a ? a.folders.map(f =>
     `<option value="${f.id}">${esc(f.role ? folderName(f) : f.name)}</option>`).join("") : "");
 }
 
@@ -195,7 +195,7 @@ function textToHtml(text) {
 }
 
 function readerEmpty() {
-  $("reader").innerHTML = '<div class="rempty"><div class="big">✉️</div>Keine Nachricht ausgewählt</div>';
+  $("reader").innerHTML = `<div class="rempty"><div class="big">${ic("mail")}</div>Keine Nachricht ausgewählt</div>`;
   $("mailPage").classList.remove("reading");
 }
 
@@ -203,11 +203,11 @@ async function openMessage(id, images) {
   mail.current = id;
   $$("#items .item").forEach(el => el.classList.toggle("on", Number(el.dataset.id) === id));
   $("mailPage").classList.add("reading");
-  $("reader").innerHTML = '<div class="rempty"><div class="big"><span class="spin">↻</span></div>wird geladen …</div>';
+  $("reader").innerHTML = `<div class="rempty"><div class="big">${ic("refresh-cw", "spin")}</div>wird geladen …</div>`;
   let m;
   try { m = await api(`messages/${id}${images ? "?images=1" : ""}`); }
   catch (e) {
-    $("reader").innerHTML = `<div class="rempty"><div class="big">⚠️</div>${esc(e.message)}<br><br><button class="back" onclick="readerEmpty()">‹ Zurück</button></div>`;
+    $("reader").innerHTML = `<div class="rempty"><div class="big">${ic("triangle-alert")}</div>${esc(e.message)}<br><br><button class="back" onclick="readerEmpty()">${ic("chevron-left")}Zurück</button></div>`;
     return;
   }
   if (mail.current !== id) return;  // inzwischen eine andere geöffnet
@@ -221,22 +221,29 @@ async function openMessage(id, images) {
   }
   const row = (k, v) => v ? `<span class="k">${k}</span><span class="v">${esc(v)}</span><span></span>` : "";
   $("reader").innerHTML = `<div class="rhead">
-      <div class="acts"><button class="back" id="rBack">‹ Zurück</button>
-        ${m.is_draft ? '<button class="primary" id="rEdit">✏️ Weiter bearbeiten</button>' : `<button id="rReply">↩ Antworten</button>
-        <button id="rAll">↩↩ Allen</button><button id="rFwd">↪ Weiterleiten</button>`}
-        <button id="rDel" title="${m.delete_permanent ? "endgültig löschen" : "in den Papierkorb (Entf)"}">🗑${m.delete_permanent ? " Endgültig" : ""}</button>
-        <select id="rMove" title="in einen anderen Ordner verschieben" class="movesel"><option value="">📁 Verschieben …</option>${moveOptions(m)}</select>
-        <button id="rStar" title="markieren">${m.flagged ? "★" : "☆"}</button>
-        ${m.is_draft ? "" : '<button id="rRule" title="Regel für Mails von diesem Absender anlegen">⚙ Regel</button>'}
-        <button id="rUnread" title="als ungelesen markieren">●</button></div>
+      <div class="acts"><button class="icon back" id="rBack" title="Zurück zur Liste" aria-label="Zurück zur Liste">${ic("chevron-left")}</button>
+        ${m.is_draft ? `<button class="primary" id="rEdit">${ic("square-pen")}Weiter bearbeiten</button>`
+          : `<button class="primary" id="rReply">${ic("reply")}Antworten</button>
+        <button class="icon" id="rAll" title="Allen antworten" aria-label="Allen antworten">${ic("reply-all")}</button>
+        <button class="icon" id="rFwd" title="Weiterleiten" aria-label="Weiterleiten">${ic("forward")}</button>`}
+        <span class="sep"></span>
+        <button class="icon ${m.delete_permanent ? "danger" : ""}" id="rDel" title="${m.delete_permanent ? "Endgültig löschen" : "In den Papierkorb (Entf)"}"
+          aria-label="${m.delete_permanent ? "Endgültig löschen" : "In den Papierkorb"}">${ic("trash-2")}</button>
+        <button class="icon ${m.flagged ? "on" : ""}" id="rStar" title="Markieren" aria-label="Markieren" aria-pressed="${!!m.flagged}">${ic("star", "star")}</button>
+        <span class="menuwrap"><button class="icon" id="rMore" title="Weitere Aktionen" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">${ic("ellipsis")}</button>
+          <div class="menu hidden" id="rMenu" role="menu">
+            <button role="menuitem" id="rUnread">${ic("mail")}Als ungelesen markieren</button>
+            ${m.is_draft ? "" : `<button role="menuitem" id="rRule">${ic("list-filter")}Regel für diesen Absender</button>`}
+            ${moveOptions(m) ? `<div class="mh">Verschieben nach</div>${moveOptions(m)}` : ""}
+          </div></span></div>
       <h2>${esc(m.subject || "(kein Betreff)")}</h2>
       <div class="from"><span class="av" style="background:${esc((mail.accounts.find(a => a.id === m.account_id) || {}).color || "")}">${esc(initials(m.from_name || m.from_addr))}</span>
         <div><b>${esc(m.from_name || m.from_addr)}</b> <span class="muted small">${m.from_name ? "&lt;" + esc(m.from_addr) + "&gt;" : ""}</span><br>
         <span class="muted small">${fmtDT(m.date)} · ${esc(m.account_name)}${m.folder && m.folder.role !== "inbox" ? " · " + esc(m.folder.role ? folderName(m.folder) : m.folder.name) : ""}</span></div></div>
       <div class="meta">${row("An", m.to_addrs)}${row("Kopie", m.cc_addrs)}${m.reply_to && m.reply_to !== m.from_addr ? row("Antwort an", m.reply_to) : ""}</div>
-      ${m.attachments.length ? `<div class="atts">${m.attachments.map(a => `<button class="att" data-att="${a.id}" title="${esc(a.filename)} herunterladen">📎 <span>${esc(a.filename)}</span><small>${fmtBytes(a.size)}</small></button>`).join("")}</div>` : ""}
+      ${m.attachments.length ? `<div class="atts">${m.attachments.map(a => `<button class="att" data-att="${a.id}" title="${esc(a.filename)} herunterladen">${ic("paperclip")}<span>${esc(a.filename)}</span><small>${fmtBytes(a.size)}</small></button>`).join("")}</div>` : ""}
     </div>
-    ${m.remote_blocked ? '<div class="remote">🛡️ Externe Bilder wurden blockiert (Schutz vor Tracking). <button class="mini" id="rImages">Bilder laden</button></div>' : ""}
+    ${m.remote_blocked ? `<div class="remote">${ic("shield")}Externe Bilder wurden blockiert (Schutz vor Tracking) <button class="mini" id="rImages">Bilder laden</button></div>` : ""}
     <div class="rbody" id="rBody"></div>`;
   const body = $("rBody");
   if (m.html) {
@@ -263,10 +270,11 @@ async function openMessage(id, images) {
     $("rFwd").onclick = () => openDraft(id, "forward");
   }
   $("rDel").onclick = () => deleteMessage(id);
-  if ($("rRule")) $("rRule").onclick = () => ruleFromMessage(m);
-  $("rMove").onchange = () => { const f = Number($("rMove").value); if (f) moveMessage(id, f); };
+  if ($("rRule")) $("rRule").onclick = () => { closeMenu(); ruleFromMessage(m); };
+  $$("#rMenu [data-move]").forEach(b => b.onclick = () => { closeMenu(); moveMessage(id, Number(b.dataset.move)); });
+  $("rMore").onclick = (ev) => { ev.stopPropagation(); $("rMenu").classList.contains("hidden") ? openMenu() : closeMenu(); };
   $("rStar").onclick = () => setFlags(id, { flagged: !m.flagged });
-  $("rUnread").onclick = async () => { await setFlags(id, { seen: false }); readerEmpty(); mail.current = null; renderList(); };
+  $("rUnread").onclick = async () => { closeMenu(); await setFlags(id, { seen: false }); readerEmpty(); mail.current = null; renderList(); };
   if ($("rImages")) $("rImages").onclick = () => openMessage(id, true);
   $$("#reader [data-att]").forEach(b => b.onclick = () =>
     downloadFile(`api/v1/messages/${id}/attachments/${b.dataset.att}`, b.querySelector("span").textContent)
@@ -277,8 +285,13 @@ function moveOptions(m) {
   const a = mail.accounts.find(x => x.id === m.account_id);
   if (!a) return "";
   return a.folders.filter(f => !m.folder || f.id !== m.folder.id)
-    .map(f => `<option value="${f.id}">${esc(f.role ? folderName(f) : f.name)}</option>`).join("");
+    .map(f => `<button role="menuitem" data-move="${f.id}">${ic(ROLE_ICON[f.role] || "folder")}${esc(f.role ? folderName(f) : f.name)}</button>`).join("");
 }
+
+// Menü „Weitere Aktionen“ im Lesebereich
+function openMenu() { $("rMenu").classList.remove("hidden"); $("rMore").setAttribute("aria-expanded", "true"); }
+function closeMenu() { if ($("rMenu")) { $("rMenu").classList.add("hidden"); $("rMore").setAttribute("aria-expanded", "false"); } }
+document.addEventListener("click", (ev) => { if (!ev.target.closest || !ev.target.closest(".menuwrap")) closeMenu(); });
 
 // Nach Löschen/Verschieben: aus der Liste nehmen und die nächste Mail zeigen (wie in Outlook)
 function dropFromList(id) {
@@ -301,7 +314,7 @@ async function deleteMessage(id) {
 
 async function moveMessage(id, folderId) {
   try { await api(`messages/${id}/move`, { method: "POST", body: { folder_id: folderId } }); dropFromList(id); }
-  catch (e) { alert(e.message); if ($("rMove")) $("rMove").value = ""; }
+  catch (e) { alert(e.message); }
 }
 
 async function setFlags(id, flags) {
@@ -309,7 +322,10 @@ async function setFlags(id, flags) {
     const r = await api(`messages/${id}/flags`, { method: "POST", body: flags });
     const item = mail.items.find(i => i.id === id);
     if (item) Object.assign(item, r);
-    if (mail.msg && mail.msg.id === id) { Object.assign(mail.msg, r); if ($("rStar")) $("rStar").textContent = r.flagged ? "★" : "☆"; }
+    if (mail.msg && mail.msg.id === id) {
+      Object.assign(mail.msg, r);
+      if ($("rStar")) { $("rStar").classList.toggle("on", !!r.flagged); $("rStar").setAttribute("aria-pressed", String(!!r.flagged)); }
+    }
     renderList();
     refreshFolders().catch(() => {});
   } catch (e) { alert(e.message); }
@@ -361,10 +377,10 @@ async function applySignature() {
 
 function renderCAtts() {
   const c = mail.compose;
-  $("cAtts").innerHTML = c.fwd.map((a, i) => `<span class="chip ${a.on ? "" : "off"}">📎 ${esc(a.filename)} <small class="muted">${fmtBytes(a.size)}</small>
-      <button data-fwd="${i}" title="${a.on ? "nicht mitschicken" : "wieder mitschicken"}">${a.on ? "✕" : "↺"}</button></span>`).join("") +
-    c.files.map((f, i) => `<span class="chip">📎 ${esc(f.name)} <small class="muted">${fmtBytes(f.size)}</small>
-      <button data-file="${i}" title="entfernen">✕</button></span>`).join("");
+  $("cAtts").innerHTML = c.fwd.map((a, i) => `<span class="chip ${a.on ? "" : "off"}">${ic("paperclip")}${esc(a.filename)} <small class="muted">${fmtBytes(a.size)}</small>
+      <button data-fwd="${i}" title="${a.on ? "nicht mitschicken" : "wieder mitschicken"}" aria-label="${a.on ? "nicht mitschicken" : "wieder mitschicken"}">${ic(a.on ? "x" : "rotate-ccw")}</button></span>`).join("") +
+    c.files.map((f, i) => `<span class="chip">${ic("paperclip")}${esc(f.name)} <small class="muted">${fmtBytes(f.size)}</small>
+      <button data-file="${i}" title="entfernen" aria-label="entfernen">${ic("x")}</button></span>`).join("");
   $$("#cAtts [data-fwd]").forEach(b => b.onclick = () => { const a = c.fwd[Number(b.dataset.fwd)]; a.on = !a.on; markDirty(); renderCAtts(); });
   $$("#cAtts [data-file]").forEach(b => b.onclick = () => { c.files.splice(Number(b.dataset.file), 1); markDirty(); renderCAtts(); });
 }
@@ -482,7 +498,8 @@ mail.lastId = null;
 
 function updateNotifyBtn() {
   const b = $("notifyBtn");
-  b.textContent = notify.on() ? "🔔" : "🔕";
+  b.innerHTML = ic(notify.on() ? "bell" : "bell-off");
+  b.classList.toggle("on", notify.on());
   b.title = notify.on() ? "Benachrichtigung ist an (klicken zum Ausschalten)" : "Benachrichtigung bei neuer Mail einschalten";
   if ($("meNotify")) $("meNotify").checked = notify.on();
 }
@@ -577,6 +594,7 @@ $("meNotifyTest").onclick = async () => {
 $("mailPage").classList.add("collapsed");
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("composeModal").classList.contains("hidden")) { $("cClose").click(); return; }
+  if (e.key === "Escape" && $("rMenu") && !$("rMenu").classList.contains("hidden")) { closeMenu(); return; }
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
   if (e.key === "Delete" && !typing && state.tab === "mail" && $("composeModal").classList.contains("hidden")) {
     if (mail.sel.size) bulkAction("delete");

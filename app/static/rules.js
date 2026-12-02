@@ -14,14 +14,14 @@ async function loadRules() {
 function renderRules() {
   const accName = (id) => { const a = rl.accounts.find(x => x.id === id); return a ? a.name : "?"; };
   $("ruleList").innerHTML = rl.rules.length ? rl.rules.map((r, i) => `<div class="rule ${r.active ? "" : "off"}" data-rule="${r.id}">
-      <div class="ord"><button class="mini" data-up="${i}" ${i ? "" : "disabled"} title="nach oben">↑</button>
-        <button class="mini" data-down="${i}" ${i < rl.rules.length - 1 ? "" : "disabled"} title="nach unten">↓</button></div>
+      <div class="ord"><button class="mini" data-up="${i}" ${i ? "" : "disabled"} title="nach oben" aria-label="nach oben">${ic("arrow-up")}</button>
+        <button class="mini" data-down="${i}" ${i < rl.rules.length - 1 ? "" : "disabled"} title="nach unten" aria-label="nach unten">${ic("arrow-down")}</button></div>
       <div><b>${esc(r.name)}</b> <span class="tag">${r.account_id ? esc(accName(r.account_id)) : "alle Konten"}</span>
         ${r.active ? "" : '<span class="tag off">aus</span>'}${r.stop ? ' <span class="tag" title="danach keine weiteren Regeln">⏹ Stopp</span>' : ""}
         <div class="sum">${esc(r.summary)}</div></div>
       <div class="row" style="gap:6px"><button class="mini" data-apply="${r.id}">Jetzt anwenden</button>
         <button class="mini" data-redit="${r.id}">Bearbeiten</button></div>
-      <div class="meta ${r.last_error ? "bad" : ""}">${r.hits ? `${r.hits}× angewendet, zuletzt ${fmtDT(r.last_hit)}` : "noch nicht angewendet"}${r.last_error ? " · ⚠ " + esc(r.last_error) : ""}</div>
+      <div class="meta ${r.last_error ? "bad" : ""}">${r.hits ? `${r.hits}× angewendet, zuletzt ${fmtDT(r.last_hit)}` : "noch nicht angewendet"}${r.last_error ? " · " + ic("triangle-alert") + " " + esc(r.last_error) : ""}</div>
     </div>`).join("") : '<p class="muted">Noch keine Regeln.</p>';
   $$("#ruleList [data-redit]").forEach(b => b.onclick = () => openRuleForm(rl.rules.find(r => r.id === Number(b.dataset.redit))));
   $$("#ruleList [data-up]").forEach(b => b.onclick = () => moveRule(Number(b.dataset.up), -1));
@@ -71,7 +71,7 @@ function openRuleForm(r, prefill) {
         ${c.field === "attachment" ? '<span class="muted small">(Mail hat mindestens einen Anhang)</span>'
           : `<select data-co="${i}">${opts(rl.ops, c.op || "contains")}</select>
              <input data-v="${i}" value="${esc(c.value || "")}" maxlength="200" placeholder="${c.field === "from" ? "z. B. @newsletter.de" : ""}">`}
-        <button class="mini" data-cx="${i}" title="Bedingung entfernen" ${st.conds.length > 1 ? "" : "disabled"}>✕</button></div>`).join("");
+        <button class="mini" data-cx="${i}" title="Bedingung entfernen" aria-label="Bedingung entfernen" ${st.conds.length > 1 ? "" : "disabled"}>${ic("x")}</button></div>`).join("");
     $("rActs").innerHTML = st.acts.map((a, i) => `<div class="crow">
         <select data-at="${i}"><option value="move" ${a.type === "move" ? "selected" : ""}>Verschieben nach</option>
           <option value="forward" ${a.type === "forward" ? "selected" : ""}>Weiterleiten an</option>
@@ -79,7 +79,7 @@ function openRuleForm(r, prefill) {
         ${a.type === "move" ? (acc ? `<select data-af="${i}"><option value="">– Ordner wählen –</option>${folderSelect(acc, a.folder)}</select>`
                                     : '<span class="err small">Für „Verschieben“ oben ein bestimmtes Konto wählen</span>')
           : a.type === "forward" ? `<input data-ato="${i}" type="email" value="${esc(a.to || "")}" placeholder="buchhaltung@beispiel.de">` : ""}
-        <button class="mini" data-ax="${i}" title="Aktion entfernen" ${st.acts.length > 1 ? "" : "disabled"}>✕</button></div>`).join("");
+        <button class="mini" data-ax="${i}" title="Aktion entfernen" aria-label="Aktion entfernen" ${st.acts.length > 1 ? "" : "disabled"}>${ic("x")}</button></div>`).join("");
     $$("#rConds [data-cf]").forEach(el => el.onchange = () => { st.conds[el.dataset.cf].field = el.value; draw(); });
     $$("#rConds [data-co]").forEach(el => el.onchange = () => { st.conds[el.dataset.co].op = el.value; });
     $$("#rConds [data-v]").forEach(el => el.oninput = () => { st.conds[el.dataset.v].value = el.value; });
@@ -90,15 +90,15 @@ function openRuleForm(r, prefill) {
     $$("#rActs [data-ax]").forEach(el => el.onclick = () => { st.acts.splice(Number(el.dataset.ax), 1); draw(); });
   };
   box.innerHTML = `<div class="toolbar" style="margin:0"><h2 style="margin:0">${isNew ? "Neue Regel" : "Regel bearbeiten"}</h2>
-      <button class="mini" id="rClose">✕</button></div>
+      <button class="mini icon" id="rClose" title="Schließen" aria-label="Schließen">${ic("x")}</button></div>
     <div class="row"><label style="flex:1;min-width:200px">Name <input id="rName" maxlength="80" value="${esc(r.name)}" placeholder="z. B. Newsletter"></label>
       <label>Gilt für <select id="rAcc"><option value="">alle meine Konten</option>${rl.accounts.map(a =>
         `<option value="${a.id}" ${a.id === r.account_id ? "selected" : ""}>${esc(a.name)} (${esc(a.email)})</option>`).join("")}</select></label></div>
     <h3>Wenn <select id="rMatch" style="width:auto"><option value="1" ${r.match_all ? "selected" : ""}>alle</option>
       <option value="0" ${r.match_all ? "" : "selected"}>eine</option></select> dieser Bedingungen zutreffen:</h3>
-    <div id="rConds"></div><div><button class="mini" id="rAddCond">＋ Bedingung</button></div>
+    <div id="rConds"></div><div><button class="mini" id="rAddCond">${ic("plus")}Bedingung</button></div>
     <h3>dann:</h3>
-    <div id="rActs"></div><div><button class="mini" id="rAddAct">＋ Aktion</button></div>
+    <div id="rActs"></div><div><button class="mini" id="rAddAct">${ic("plus")}Aktion</button></div>
     <div class="row"><label class="inline"><input type="checkbox" id="rStop" ${r.stop ? "checked" : ""}> danach keine weiteren Regeln anwenden</label>
       <label class="inline"><input type="checkbox" id="rActive" ${r.active ? "checked" : ""}> aktiv</label></div>
     <div class="row"><button class="primary" id="rSave">${isNew ? "Regel anlegen" : "Speichern"}</button>

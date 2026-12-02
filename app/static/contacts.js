@@ -17,8 +17,8 @@ function renderContacts() {
       <th class="num" title="angeschrieben / bekommen">Kontakt</th><th></th></tr></thead><tbody>` +
     ct.items.map(c => `<tr data-ct="${c.id}"><td><b>${esc(c.name || "–")}</b>${c.manual ? "" : ' <span class="tag" title="automatisch aus Mails">auto</span>'}</td>
       <td>${esc(c.email)}</td><td class="wrap">${esc(c.company)}</td><td>${esc(c.phone)}</td>
-      <td class="num muted small" title="${c.sent_count}× angeschrieben, ${c.received_count}× bekommen">↗${c.sent_count} ↙${c.received_count}</td>
-      <td class="num"><button class="mini" data-ctmail="${c.id}" title="Mail schreiben">✉️</button>
+      <td class="num muted small" title="${c.sent_count}× angeschrieben, ${c.received_count}× bekommen">${ic("arrow-up-right")}${c.sent_count} ${ic("arrow-down-left")}${c.received_count}</td>
+      <td class="num"><button class="mini" data-ctmail="${c.id}" title="Mail schreiben" aria-label="Mail schreiben">${ic("mail")}</button>
         <button class="mini" data-ctedit="${c.id}">Bearbeiten</button></td></tr>`).join("") + "</tbody>"
     : `<tbody><tr><td class="muted">${$("ctQ").value.trim() ? "Nichts gefunden." : "Noch keine Kontakte – sie sammeln sich beim Mailen von selbst."}</td></tr></tbody>`;
   $("ctMore").classList.toggle("hidden", ct.items.length >= ct.total);
@@ -34,7 +34,7 @@ function openContact(c) {
   const box = $("ctForm"), isNew = !c;
   c = c || { email: "", name: "", company: "", phone: "", notes: "" };
   box.innerHTML = `<div class="toolbar" style="margin:0"><h2 style="margin:0">${isNew ? "Neuer Kontakt" : "Kontakt bearbeiten"}</h2>
-      <button class="mini" data-x>✕</button></div>
+      <button class="mini icon" data-x title="Schließen" aria-label="Schließen">${ic("x")}</button></div>
     <div class="ugrid">
       <label>Name <input data-f="name" maxlength="120" value="${esc(c.name)}"></label>
       <label>E-Mail <input data-f="email" type="email" maxlength="200" value="${esc(c.email)}"></label>

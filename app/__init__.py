@@ -1,2 +1,2 @@
 """Postfach – E-Mail-Programm für IMAP-Konten auf der Synology NAS."""
-__version__ = "0.5.2"
+__version__ = "0.6.0"

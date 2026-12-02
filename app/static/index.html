@@ -12,6 +12,50 @@
 <script src="static/theme.js?v={{v}}"></script>
 </head>
 <body>
+<!-- Icons: Lucide (ISC-Lizenz, https://lucide.dev) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="i-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+<symbol id="i-folders" viewBox="0 0 24 24"><path d="M20 5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 1.2.6l.6.8a1.5 1.5 0 0 0 1.2.6z"/><path d="M3 8.268a2 2 0 0 0-1 1.738V19a2 2 0 0 0 2 2h11a2 2 0 0 0 1.732-1"/></symbol>
+<symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+<symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></symbol>
+<symbol id="i-reply" viewBox="0 0 24 24"><path d="M20 18v-2a4 4 0 0 0-4-4H4"/><path d="m9 17-5-5 5-5"/></symbol>
+<symbol id="i-reply-all" viewBox="0 0 24 24"><path d="m12 17-5-5 5-5"/><path d="M22 18v-2a4 4 0 0 0-4-4H7"/><path d="m7 17-5-5 5-5"/></symbol>
+<symbol id="i-forward" viewBox="0 0 24 24"><path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+<symbol id="i-mail-open" viewBox="0 0 24 24"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></symbol>
+<symbol id="i-list-filter" viewBox="0 0 24 24"><path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/></symbol>
+<symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/></symbol>
+<symbol id="i-scroll-text" viewBox="0 0 24 24"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="i-arrow-down-left" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-folder-input" viewBox="0 0 24 24"><path d="M2 13h8"/><path d="M2 9V5a2 2 0 012-2h3.9a2 2 0 011.69.9l.81 1.2a2 2 0 001.67.9H20a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2v-1"/><path d="m7 16 3-3-3-3"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+<symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+<symbol id="i-check-check" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+</svg>
 
 <section id="loginView" class="card login hidden">
   <h1 class="brand"><img class="brandIcon" src="static/icon.png" alt=""><img class="brandLogo hidden" alt="">
@@ -43,39 +87,39 @@
   <!-- POST -->
   <div data-page="mail" class="page mail hidden" id="mailPage">
     <aside class="mside">
-      <button class="primary compose" id="composeBtn">✏️ Neue Mail</button>
+      <button class="primary compose" id="composeBtn"><svg class="i"><use href="#i-square-pen"/></svg>Neue Mail</button>
       <div class="tree" id="tree"></div>
     </aside>
     <section class="mlist">
       <div class="lhead">
         <div class="row"><h2 id="listTitle">Posteingang</h2>
           <div class="row" style="gap:6px;flex-wrap:nowrap">
-            <button class="mini" id="treeToggle" title="Ordner zeigen">📁</button>
-            <button class="mini" id="notifyBtn" title="Benachrichtigung bei neuer Mail">🔕</button>
-            <button class="mini" id="syncBtn" title="Alle Konten jetzt abrufen">↻<span class="lbl"> Abrufen</span></button></div></div>
-        <input type="search" id="q" maxlength="200" placeholder="Suchen in allen Konten …" autocomplete="off">
+            <button class="mini" id="treeToggle" title="Ordner zeigen" aria-label="Ordner zeigen"><svg class="i"><use href="#i-folders"/></svg></button>
+            <button class="mini" id="notifyBtn" title="Benachrichtigung bei neuer Mail" aria-label="Benachrichtigung"><svg class="i"><use href="#i-bell-off"/></svg></button>
+            <button class="mini" id="syncBtn" title="Alle Konten jetzt abrufen"><svg class="i"><use href="#i-refresh-cw"/></svg><span class="lbl">Abrufen</span></button></div></div>
+        <input type="search" id="q" maxlength="200" placeholder="Suchen" aria-label="In allen Konten suchen" autocomplete="off">
         <div class="filters" id="filters"><button data-filter="all" class="on">Alle</button><button data-filter="unread">Ungelesen</button>
-          <button data-filter="flagged">★ Markiert</button></div>
+          <button data-filter="flagged">Markiert</button></div>
         <div class="bulkbar hidden" id="bulkBar">
           <span class="small"><b id="bulkCount">0</b> ausgewählt</span>
           <button class="mini" id="bulkAll" title="alle geladenen auswählen">Alle</button>
-          <button class="mini danger" id="bulkDel" title="in den Papierkorb (Entf)">🗑</button>
-          <select id="bulkMove" class="mini" title="verschieben"><option value="">📁 …</option></select>
-          <button class="mini" id="bulkSeen" title="als gelesen markieren">✓</button>
-          <button class="mini" id="bulkUnseen" title="als ungelesen markieren">●</button>
-          <button class="mini" id="bulkNone" title="Auswahl aufheben">✕</button>
+          <button class="mini icon danger" id="bulkDel" title="in den Papierkorb (Entf)" aria-label="in den Papierkorb"><svg class="i"><use href="#i-trash-2"/></svg></button>
+          <select id="bulkMove" class="mini" title="verschieben"><option value="">Verschieben …</option></select>
+          <button class="mini icon" id="bulkSeen" title="als gelesen markieren" aria-label="als gelesen markieren"><svg class="i"><use href="#i-mail-open"/></svg></button>
+          <button class="mini icon" id="bulkUnseen" title="als ungelesen markieren" aria-label="als ungelesen markieren"><svg class="i"><use href="#i-mail"/></svg></button>
+          <button class="mini icon" id="bulkNone" title="Auswahl aufheben" aria-label="Auswahl aufheben"><svg class="i"><use href="#i-x"/></svg></button>
         </div>
       </div>
       <div class="items" id="items"></div>
     </section>
     <section class="mread" id="reader">
-      <div class="rempty"><div class="big">✉️</div>Keine Nachricht ausgewählt</div>
+      <div class="rempty"><div class="big"><svg class="i"><use href="#i-mail"/></svg></div>Keine Nachricht ausgewählt</div>
     </section>
   </div>
 
   <div id="composeModal" class="modal compose-modal hidden" role="dialog" aria-modal="true" aria-label="Mail schreiben">
     <div class="card modalcard">
-      <div class="toolbar" style="margin:0"><h2 id="cTitle" style="margin:0">Neue Mail</h2><button class="mini" id="cClose" title="Schließen">✕</button></div>
+      <div class="toolbar" style="margin:0"><h2 id="cTitle" style="margin:0">Neue Mail</h2><button class="mini icon" id="cClose" title="Schließen" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></div>
       <div class="cform">
         <div class="crow"><span>Von</span><select id="cFrom"></select></div>
         <div class="crow"><span>An</span><input id="cTo" autocomplete="off" placeholder="name@beispiel.de, …"></div>
@@ -86,7 +130,7 @@
         <div class="chips" id="cAtts"></div>
       </div>
       <div class="cbar">
-        <div class="row"><label class="btn" style="display:inline-block">📎 Anhang <input type="file" id="cFile" multiple hidden></label>
+        <div class="row"><label class="btn"><svg class="i"><use href="#i-paperclip"/></svg>Anhang <input type="file" id="cFile" multiple hidden></label>
           <button class="danger" id="cDiscard" title="Entwurf löschen und schließen">Verwerfen</button>
           <span class="muted small" id="cDraftInfo"></span></div>
         <div class="row"><span class="err" id="cErr"></span><button class="primary" id="cSend">Senden</button></div>
@@ -101,7 +145,7 @@
         <div class="row"><input type="search" id="ctQ" placeholder="Suchen: Name, Adresse, Firma, Telefon" maxlength="100" style="width:280px">
           <select id="ctFilter" style="width:auto"><option value="all">alle</option><option value="manual">von Hand angelegt</option>
             <option value="auto">automatisch gesammelt</option></select>
-          <button class="primary" id="ctNew">＋ Kontakt</button></div></div>
+          <button class="primary" id="ctNew"><svg class="i"><use href="#i-plus"/></svg>Kontakt</button></div></div>
       <p class="muted small" style="margin-top:-6px">Wem du schreibst und wer dir schreibt, landet automatisch hier – beim Schreiben
         schlägt Postfach die Adressen vor (häufige zuerst). Technische Absender wie „noreply“ bleiben draußen. Nur du siehst dein Adressbuch.</p>
       <section class="ctform hidden" id="ctForm"></section>
@@ -115,8 +159,8 @@
   <div data-page="accounts" class="page hidden">
     <section class="card">
       <div class="toolbar"><h2>Meine Mailkonten</h2><div class="row">
-        <button id="accMs" class="hidden" title="Microsoft 365 / Exchange Online">🟦 Mit Microsoft 365 verbinden</button>
-        <button class="primary" id="accNew">＋ Konto hinzufügen</button></div></div>
+        <button id="accMs" class="hidden" title="Microsoft 365 / Exchange Online">Mit Microsoft 365 verbinden</button>
+        <button class="primary" id="accNew"><svg class="i"><use href="#i-plus"/></svg>Konto hinzufügen</button></div></div>
       <div class="mscode hidden" id="msBox"></div>
       <div class="acclist" id="accList"></div>
       <p class="muted small hidden" id="accNoAdd"></p>
@@ -124,7 +168,7 @@
     </section>
     <section class="card accform hidden" id="accForm"></section>
     <section class="card" id="rulesCard">
-      <div class="toolbar"><h2>Regeln</h2><button class="primary" id="ruleNew">＋ Regel anlegen</button></div>
+      <div class="toolbar"><h2>Regeln</h2><button class="primary" id="ruleNew"><svg class="i"><use href="#i-plus"/></svg>Regel anlegen</button></div>
       <p class="muted small" style="margin-top:-6px">Regeln gelten für <b>neue</b> Mails im Posteingang und laufen auf der NAS – auch wenn
         Postfach gerade nicht offen ist. Von oben nach unten; die Reihenfolge änderst du mit ↑ ↓. Für Mails, die schon da sind,
         gibt es „Jetzt anwenden“ (ohne Weiterleiten).</p>
@@ -137,11 +181,11 @@
   <!-- VERWALTUNG -->
   <div data-page="admin" class="page hidden">
     <nav class="subnav" id="adminNav" aria-label="Verwaltung">
-      <button data-asec="benutzer">👥 Benutzer</button>
-      <button data-asec="konten">✉️ Mailkonten</button>
-      <button data-asec="einstellungen">⚙️ Einstellungen</button>
-      <button data-asec="system" title="Port, Datensicherung, Updates">💾 System</button>
-      <button data-asec="protokoll">📜 Protokoll</button>
+      <button data-asec="benutzer"><svg class="i"><use href="#i-users"/></svg>Benutzer</button>
+      <button data-asec="konten"><svg class="i"><use href="#i-mail"/></svg>Mailkonten</button>
+      <button data-asec="einstellungen"><svg class="i"><use href="#i-settings"/></svg>Einstellungen</button>
+      <button data-asec="system" title="Port, Datensicherung, Updates"><svg class="i"><use href="#i-hard-drive"/></svg>System</button>
+      <button data-asec="protokoll"><svg class="i"><use href="#i-scroll-text"/></svg>Protokoll</button>
     </nav>
 
     <section class="card asec" data-asec="benutzer">
@@ -149,7 +193,7 @@
         <label class="inline small"><input type="checkbox" id="uShowInactive"> deaktivierte anzeigen</label></div>
       <div class="scroll"><table id="usersTable"></table></div>
       <details class="more" id="newUserBox">
-        <summary>＋ Benutzer anlegen</summary>
+        <summary>Benutzer anlegen</summary>
         <div class="uform">
           <div class="ugrid">
             <label>Benutzername <input id="nuName" autocomplete="off" autocapitalize="off" placeholder="wie in DSM, z. B. anna"></label>
@@ -170,8 +214,8 @@
 
     <section class="card asec" data-asec="konten">
       <div class="toolbar"><h2>Mailkonten aller Benutzer</h2><div class="row">
-        <button id="aaMs" class="hidden">🟦 Microsoft 365 für Benutzer verbinden</button>
-        <button class="primary" id="aaNew">＋ Konto für Benutzer einrichten</button></div></div>
+        <button id="aaMs" class="hidden">Microsoft 365 für Benutzer verbinden</button>
+        <button class="primary" id="aaNew"><svg class="i"><use href="#i-plus"/></svg>Konto für Benutzer einrichten</button></div></div>
       <div class="mscode hidden" id="aaMsBox"></div>
       <p class="muted small" style="margin-top:-6px">Hier richtest du Konten für deine Benutzer ein, änderst Server oder Passwort und siehst Abruffehler.
         Die Mails selbst sieht nur der jeweilige Benutzer.</p>
@@ -188,7 +232,7 @@
           <div class="logoRow">
             <span class="muted small">Firmenlogo (PNG oder JPEG, max. 1 MB)</span>
             <div class="row"><img id="logoPrev" class="logoPrev hidden" alt="Logo">
-              <label class="btn small" style="display:inline-block">Logo hochladen <input type="file" id="logoFile" accept="image/png,image/jpeg" hidden></label>
+              <label class="btn small">Logo hochladen <input type="file" id="logoFile" accept="image/png,image/jpeg" hidden></label>
               <button class="mini danger hidden" id="logoDel">entfernen</button></div>
             <div class="err" id="logoErr"></div>
           </div>

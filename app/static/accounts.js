@@ -5,10 +5,10 @@ const COLORS = ["#0f766e", "#2563eb", "#7c3aed", "#c2410c", "#be123c", "#15803d"
 
 function accStatus(a) {
   if (!a.active) return '<span class="st">ausgeschaltet</span>';
-  if (a.syncing) return '<span class="st"><span class="spin">↻</span> wird abgerufen …</span>';
-  if (a.last_error) return `<span class="st bad">⚠ ${esc(a.last_error)}</span>`;
-  if (!a.password_set) return '<span class="st bad">⚠ Kein Passwort gespeichert – bitte neu eintragen</span>';
-  const push = a.push === "wartet" ? " · ⚡ neue Mails kommen sofort (IDLE)"
+  if (a.syncing) return '<span class="st">${ic("refresh-cw", "spin")} wird abgerufen …</span>';
+  if (a.last_error) return `<span class="st bad">${ic("triangle-alert")} ${esc(a.last_error)}</span>`;
+  if (!a.password_set) return `<span class="st bad">${ic("triangle-alert")} Kein Passwort gespeichert – bitte neu eintragen</span>`;
+  const push = a.push === "wartet" ? " · neue Mails kommen sofort (IDLE)"
     : a.push === "kein IDLE" ? ` · der Server meldet neue Mails nicht selbst – Abruf alle ${(state.settings && state.settings.sync_interval) || 5} Minuten` : "";
   return `<span class="st">${a.last_sync ? "zuletzt abgerufen " + fmtDT(a.last_sync) : "noch nicht abgerufen"}${push}</span>`;
 }
@@ -18,7 +18,7 @@ function accRows(list, withOwner) {
   return list.map(a => `<div class="acc" data-acc="${a.id}">
       <span class="bar" style="background:${esc(a.color)}"></span>
       <div><b>${esc(a.name)}</b> <span class="muted small">${esc(a.email)}</span>${a.auth_type === "oauth_ms" ? ' <span class="tag">Microsoft 365</span>' : ""}${withOwner ? ` · <span class="tag">${esc(a.owner)}</span>` : ""}</div>
-      <div class="row" style="gap:6px"><button class="mini" data-sync="${a.id}" ${a.active ? "" : "disabled"}>↻ Abrufen</button>
+      <div class="row" style="gap:6px"><button class="mini" data-sync="${a.id}" ${a.active ? "" : "disabled"}>${ic("refresh-cw")}Abrufen</button>
         <button class="mini" data-edit="${a.id}">Bearbeiten</button></div>
       ${accStatus(a)}</div>`).join("");
 }
@@ -61,7 +61,7 @@ function openAccForm(formId, a, reload) {
              sync_days: 90, color: COLORS[(acc.mine.length + acc.all.length) % COLORS.length], active: true, password_set: false };
   const users = adminForm ? (state.users || []).filter(u => u.active) : [];
   box.innerHTML = `<div class="toolbar"><h2>${isNew ? "Mailkonto hinzufügen" : "Konto „" + esc(a.name) + "“ bearbeiten"}</h2>
-      <button class="mini" data-x>✕</button></div>
+      <button class="mini icon" data-x title="Schließen" aria-label="Schließen">${ic("x")}</button></div>
     <div class="setgrid">
       <fieldset><legend>Konto</legend>
         ${adminForm ? `<label>Gehört zu <select data-f="owner_id">${users.map(u => `<option value="${u.id}" ${u.id === a.owner_id ? "selected" : ""}>${esc(u.display_name)} (${esc(u.username)})</option>`).join("")}</select></label>` : ""}
@@ -128,7 +128,7 @@ function openAccForm(formId, a, reload) {
       hint.innerHTML = (s.provider ? `<b>${esc(s.provider)}</b> erkannt – Server sind eingetragen. ` : "") + esc(s.hint || "") +
         ((s.steps || []).length ? `<ol style="margin:6px 0;padding-left:20px">${s.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "") +
         ((s.links || []).length ? `<div class="row" style="gap:6px">${s.links.map(([t, u]) =>
-          `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join("")}</div>` : "") +
+          `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ic("arrow-up-right")}</a>`).join("")}</div>` : "") +
         (s.note ? `<div class="muted small" style="margin-top:4px">${esc(s.note)}</div>` : "");
       hint.classList.toggle("hidden", !(s.provider || s.hint));
     } catch (e) { /* egal */ }
@@ -149,10 +149,10 @@ function openAccForm(formId, a, reload) {
     out.innerHTML = '<span class="muted">Verbindung wird geprüft …</span>';
     try {
       const r = await api("accounts/test", { method: "POST", body: { ...body(), account_id: isNew ? null : a.id } });
-      out.innerHTML = (r.imap_ok ? `<span class="ok">✓ Posteingang: Anmeldung klappt (${r.folders} Ordner)</span>`
-                                 : `<span class="err">✗ Posteingang: ${esc(r.imap_error)}</span>`) +
+      out.innerHTML = (r.imap_ok ? `<span class="ok">${ic("circle-check")} Posteingang: Anmeldung klappt (${r.folders} Ordner)</span>`
+                                 : `<span class="err">${ic("circle-x")} Posteingang: ${esc(r.imap_error)}</span>`) +
         (r.smtp_ok === null ? '<span class="muted">Postausgang: kein Server eingetragen</span>'
-          : r.smtp_ok ? '<span class="ok">✓ Postausgang: Anmeldung klappt</span>' : `<span class="err">✗ Postausgang: ${esc(r.smtp_error)}</span>`);
+          : r.smtp_ok ? `<span class="ok">${ic("circle-check")} Postausgang: Anmeldung klappt</span>` : `<span class="err">${ic("circle-x")} Postausgang: ${esc(r.smtp_error)}</span>`);
     } catch (e) { out.textContent = ""; err.textContent = e.message; }
     finally { ev.target.disabled = false; }
   };
@@ -202,8 +202,8 @@ async function msConnect(box, payload, reload) {
     try { st = await api(`accounts/microsoft/${encodeURIComponent(r.flow_id)}`); }
     catch (e) { box.querySelector("[data-st]").textContent = e.message; return; }
     if (st.status === "pending") continue;
-    if (st.status === "error") { box.innerHTML = `<span class="err">✗ ${esc(st.error)}</span>`; return; }
-    box.innerHTML = `<span class="ok">✓ Verbunden: ${esc(st.account.email)} – die Mails werden jetzt abgerufen.</span>`;
+    if (st.status === "error") { box.innerHTML = `<span class="err">${ic("circle-x")} ${esc(st.error)}</span>`; return; }
+    box.innerHTML = `<span class="ok">${ic("circle-check")} Verbunden: ${esc(st.account.email)} – die Mails werden jetzt abgerufen.</span>`;
     await reload();
     if (window.refreshFolders) refreshFolders().catch(() => {});
     return;

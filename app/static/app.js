@@ -1,6 +1,8 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+// Icon aus dem Sprite in index.html (Lucide), Farbe = Textfarbe
+const ic = (name, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const state = { me: null, settings: null, users: [], tab: null, branding: null };
 
 // ---------- Hilfen ----------
@@ -279,13 +281,13 @@ function showBackups(o) {
   // die neueste Sicherung (erste Zeile) ist geschützt und lässt sich nicht löschen
   $("bkTable").innerHTML = o.backups.length ? `<thead><tr><th><input type="checkbox" id="bkAll" title="alle auswählen" ${o.backups.length < 2 ? "disabled" : ""}></th>` +
     `<th>Datum</th><th>Uhrzeit</th><th>Art</th><th class="num">Größe</th><th>liegt in</th><th></th></tr></thead><tbody>` +
-    o.backups.map((b, i) => `<tr><td>${i === 0 ? '<span class="muted small" title="Die neueste Sicherung ist geschützt">🔒</span>'
+    o.backups.map((b, i) => `<tr><td>${i === 0 ? '<span class="muted small" title="Die neueste Sicherung ist geschützt">geschützt</span>'
                                                : `<input type="checkbox" data-bksel="${esc(b.name)}">`}</td>
       <td>${deDate(b.date)}</td><td>${b.time}</td><td>${esc(reasons[b.reason] || "automatisch")}${i === 0 ? ' <span class="muted small">(neueste)</span>' : ""}</td>
       <td class="num">${fmtSize(b.size)}</td><td>${b.where.map(w => w === "lokal" ? "Paketordner" : "Freigabe").join(", ")}</td>
       <td><button class="mini" data-bkdl="${esc(b.name)}">Herunterladen</button>
           <button class="mini danger" data-bkrs="${esc(b.name)}">Wiederherstellen</button>
-          ${i === 0 ? "" : `<button class="mini danger" data-bkrm="${esc(b.name)}" title="Sicherung löschen">🗑</button>`}</td></tr>`).join("") + "</tbody>"
+          ${i === 0 ? "" : `<button class="mini danger" data-bkrm="${esc(b.name)}" title="Sicherung löschen" aria-label="Sicherung löschen">${ic("trash-2")}</button>`}</td></tr>`).join("") + "</tbody>"
     : '<tbody><tr><td class="muted">Noch keine Sicherungen.</td></tr></tbody>';
   const sel = () => $$("#bkTable [data-bksel]").filter(c => c.checked).map(c => c.dataset.bksel);
   const upd = () => { const n = sel().length; $("bkDel").classList.toggle("hidden", !n); $("bkDel").textContent = `${n} ausgewählte löschen`; };
@@ -514,3 +516,10 @@ fetch(url("api/v1/health")).then(r => r.json()).then(h => { $("version").textCon
 
 loadBranding();
 start().catch(showLogin);
+
+// Höhe der Kopfzeile für die Post-Ansicht merken (je nach Design und Firmenlogo unterschiedlich)
+(function () {
+  const h = document.querySelector("#appView header");
+  if (!h || !window.ResizeObserver) return;
+  new ResizeObserver(() => { if (h.offsetHeight) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px"); }).observe(h);
+})();

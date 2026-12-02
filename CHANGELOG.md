@@ -2,6 +2,20 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.6.0] – 2026-12-02
+
+### Verbessert
+- **Neues Erscheinungsbild:** Statt Emojis gibt es jetzt einheitliche Symbole (Lucide) in einer Größe und Strichstärke –
+  sie sehen auf jedem Gerät gleich aus und nehmen die Textfarbe an, auch in den Designs „Dunkel“ und „Warm & groß“.
+- **Lesebereich aufgeräumt:** „Antworten“ ist jetzt der Hauptknopf, daneben „Allen antworten“ und „Weiterleiten“ als
+  Symbole. Löschen und Markieren stehen rechts, „Als ungelesen markieren“, „Regel für diesen Absender“ und
+  „Verschieben nach …“ im Menü „Weitere Aktionen“ (⋯). Am Handy passt die Leiste in eine Zeile statt in vier.
+- Ordnerbaum ruhiger: Kontonamen in normaler Schrift statt in Großbuchstaben, Zeilen gleich hoch, Symbole in einer Spalte.
+- Auswahlkästchen in der Liste erscheinen erst beim Darüberfahren oder im Auswahlmodus (am Touchgerät immer).
+- Einheitliche Abstände und Höhen (Knöpfe und Felder 36 px), weniger Schriftstärken, einheitliche Ecken je Design,
+  sichtbarer Tastatur-Fokus. Das Design „Synology DSM“ hat keinen Verlauf mehr in der Kopfzeile.
+- Die Post-Ansicht passt sich der Höhe der Kopfzeile an (z. B. bei „Warm & groß“ oder großem Firmenlogo).
+
 ## [0.5.2] – 2026-11-24
 
 ### Behoben
@@ -130,6 +144,7 @@ Erste Version: **Lesen und Senden**.
 - Nächtliche Datensicherung in einen freigegebenen Ordner, Wiederherstellen per Klick, alte Sicherungen löschbar.
 - Updates übers Paket-Zentrum (die App ist ihre eigene Paketquelle), Änderungsprotokoll mit CSV-Export, Port änderbar.
 
+[0.6.0]: https://github.com/rinkelzz/postfach/releases/tag/v0.6.0
 [0.5.2]: https://github.com/rinkelzz/postfach/releases/tag/v0.5.2
 [0.5.1]: https://github.com/rinkelzz/postfach/releases/tag/v0.5.1
 [0.5.0]: https://github.com/rinkelzz/postfach/releases/tag/v0.5.0
