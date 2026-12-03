@@ -45,6 +45,7 @@ def settings_out(conn) -> dict:
         "public_url": get_setting(conn, "public_url"),
         "public_url_env": app_settings.public_url,
         "port": app_settings.port,
+        "lan_access": portcfg.lan_access(),
         "dsm_login": get_setting(conn, "dsm_login") == "1",
         "dsm_auto_create": get_setting(conn, "dsm_auto_create") == "1",
         "dsm_admins": get_setting(conn, "dsm_admins") == "1",
@@ -131,6 +132,23 @@ def change_port(data: PortIn, request: Request, admin=Depends(admin_user), conn:
     host = request.url.hostname or "localhost"
     return {"ok": True, "port": data.port, "restart": True,
             "direct_url": f"{request.url.scheme}://{host}:{data.port}{app_settings.root_path}/"}
+
+
+class LanIn(BaseModel):
+    lan: bool
+
+
+@router.post("/settings/lan")
+def change_lan(data: LanIn, admin=Depends(admin_user), conn: sqlite3.Connection = Depends(get_db)):
+    """Direkt im Netzwerk erreichbar (http://NAS:Port) ein- oder ausschalten. Die App startet sich danach neu."""
+    if data.lan == portcfg.lan_access():
+        return {"ok": True, "lan": data.lan, "restart": False}
+    audit(conn, admin["id"], "lan_access_changed", "settings", "Direktzugriff im Netzwerk " + ("an" if data.lan else "aus"))
+    try:
+        portcfg.apply_lan(data.lan)
+    except OSError as e:
+        raise HTTPException(500, f"Einstellung konnte nicht gespeichert werden: {e}")
+    return {"ok": True, "lan": data.lan, "restart": True}
 
 
 # --- Änderungsprotokoll -------------------------------------------------------

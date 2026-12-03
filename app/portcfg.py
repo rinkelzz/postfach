@@ -84,3 +84,41 @@ def apply(port: int) -> None:
     os.environ["PF_PORT"] = str(port)
     if settings.self_restart:
         threading.Thread(target=_restart_later, args=(1.5,), name="port-restart", daemon=True).start()
+
+
+# --- Erreichbarkeit im Netzwerk ------------------------------------------------------------------------
+
+LOCAL_HOST, LAN_HOST = "127.0.0.1", "0.0.0.0"
+
+
+def lan_access() -> bool:
+    """Lauscht die App gerade auf allen Netzwerk-Adressen (http://NAS:Port im LAN)?"""
+    return settings.host not in (LOCAL_HOST, "localhost", "::1")
+
+
+def write_host(host: str, path: Optional[Path] = None) -> Path:
+    """PF_HOST in config.env setzen (andere Zeilen bleiben unverändert)."""
+    path = path or settings.config_file
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        text = "# Einstellungen. Nach Änderungen das Paket neu starten.\n"
+    line = f"PF_HOST={host}"
+    if re.search(r"^#?\s*PF_HOST=.*$", text, flags=re.M):
+        text = re.sub(r"^#?\s*PF_HOST=.*$", line, text, count=1, flags=re.M)
+    else:
+        text = text.rstrip("\n") + "\n" + line + "\n"
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
+def apply_lan(lan: bool) -> None:
+    """Direkten Zugriff im Netzwerk ein-/ausschalten: config.env schreiben und neu starten.
+    Aus = nur noch über die NAS selbst (DSM-Fenster, Reverse Proxy von DSM mit https)."""
+    host = LAN_HOST if lan else LOCAL_HOST
+    write_host(host)
+    os.environ["PF_HOST"] = host
+    if settings.self_restart:
+        threading.Thread(target=_restart_later, args=(1.5,), name="lan-restart", daemon=True).start()

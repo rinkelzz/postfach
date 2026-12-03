@@ -82,6 +82,7 @@
 </header>
 
 <main>
+  <div id="lanWarn" class="httpwarn hidden"><b>Postfach ist im Netzwerk direkt per <code>http://</code> erreichbar.</b> Passwörter – auch die von DSM-Konten – gehen dabei unverschlüsselt durchs Heimnetz. Wenn niemand die App direkt über <code>http://NAS:Port</code> aufruft: unter <b>Verwaltung → System → Erreichbarkeit</b> ausschalten.</div>
   <div id="httpWarn" class="httpwarn hidden"><b>Unverschlüsselte Verbindung aus dem Internet.</b> Postfach ist gerade per <code>http://</code> von außen erreichbar – Passwörter und Mails können mitgelesen werden. Bitte den Port nicht direkt freigeben, sondern über den Reverse Proxy von DSM mit <code>https://</code>.</div>
 
   <!-- POST -->
@@ -288,6 +289,12 @@
       </div>
       <p class="muted small">Danach anpassen, falls eingerichtet: Paketquelle im Paket-Zentrum (Adresse unten bei „Updates“) und das Ziel im Reverse Proxy von DSM.</p>
       <div class="err" id="portErr"></div>
+      <h3 style="margin-top:16px">Erreichbarkeit</h3>
+      <label class="inline"><input type="checkbox" id="lanAccess"> Direkt im Netzwerk erreichbar (<code>http://NAS:Port</code>, unverschlüsselt)</label>
+      <p class="muted small">Aus (empfohlen): nur über das DSM-Fenster und den Reverse Proxy von DSM mit <code>https://</code> –
+        Passwörter gehen dann nie unverschlüsselt durchs Netz. An nur, wenn Geräte im Heimnetz die App direkt über
+        <code>http://NAS:Port</code> aufrufen. Nach dem Umschalten startet die App neu.</p>
+      <div class="err" id="lanErr"></div>
     </section>
     <section class="card asec" data-asec="system">
       <h2>Datensicherung</h2>

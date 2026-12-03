@@ -25,6 +25,7 @@ if [ ! -f "${CONFIG}" ]; then
         echo "# Postfach – Einstellungen. Nach Änderungen das Paket neu starten."
         echo "# Den Port besser in der App ändern (Verwaltung → System) – dann startet sie selbst neu."
         echo "PF_PORT=${PORT}"
+        echo "PF_HOST=127.0.0.1   # 0.0.0.0 = auch direkt im Netzwerk erreichbar (in der App: Verwaltung → System)"
         echo "PF_PUBLIC_URL=\"\""
         echo "PF_ROOT_PATH=\"\""
         echo "PF_COOKIE_SECURE=0"
