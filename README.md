@@ -194,16 +194,23 @@ bleiben auf den Mailservern) – deshalb die [Datensicherung](#datensicherung) e
 
 ## Updates über das Paket-Zentrum
 
-Die App ist ihre eigene Paketquelle – neue Releases von GitHub erscheinen im Paket-Zentrum zum Aktualisieren.
+Neue Releases erscheinen im Paket-Zentrum zum Aktualisieren.
 Einmalig einrichten:
 
 1. **Paket-Zentrum → Einstellungen → Allgemein → Vertrauensebene:** „Beliebiger Herausgeber“
    (das Paket ist nicht von Synology signiert).
-2. **Paket-Zentrum → Einstellungen → Paketquellen → Hinzufügen:** Name `Postfach`,
-   Ort `http://127.0.0.1:8810/spk` (bei geändertem Port entsprechend – die genaue Adresse steht in der App
-   unter **Verwaltung → System → Updates**).
+2. **Paket-Zentrum → Einstellungen → Paketquellen → Hinzufügen** – eine von beiden:
+   - **Zentrale Paketquelle (empfohlen):** Name `Lapalutschi Apps`, Ort `https://paket.lapalutschi.de` – eine Quelle
+     für alle Lapalutschi-Apps: Im Paket-Zentrum erscheinen sie unter *Community* und lassen sich
+     dort auch neu installieren. Die NAS braucht dafür Internet.
+   - **App als eigene Paketquelle:** Name `Postfach`, Ort `http://127.0.0.1:8810/spk` (bei geändertem Port
+     entsprechend – die genaue Adresse steht in der App unter **Verwaltung → System → Updates**). Funktioniert,
+     solange die App läuft. Bitte nicht beide Quellen gleichzeitig eintragen.
 
-Die App prüft etwa alle 30 Minuten (oder per „Jetzt prüfen“), lädt eine neue SPK auf die NAS und bietet sie dort an.
+Ein DSM-Update auf Xpenology/Arc-Loader setzt die Paketquellen manchmal zurück – mit der zentralen Quelle muss dann
+nur ein Eintrag neu angelegt werden.
+
+Bei der eingebauten Quelle prüft die App etwa alle 30 Minuten (oder per „Jetzt prüfen“), lädt eine neue SPK auf die NAS und bietet sie dort an.
 Die Paketquelle antwortet nur im lokalen Netz.
 
 ## Datensicherung
