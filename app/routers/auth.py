@@ -6,6 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from .. import sysinfo
 from ..config import THEMES, settings
 from ..db import audit, get_db, get_setting
 from ..dsm_auth import (
@@ -144,7 +145,8 @@ def me(request: Request, user=Depends(current_user), conn: sqlite3.Connection = 
             "via_dsm": bool(getattr(request.state, "via_dsm", False)),
             "theme_effective": theme_of(conn, user),
             "users_add_accounts": get_setting(conn, "users_add_accounts") == "1",
-            "insecure_http": insecure_http(request)}
+            "insecure_http": insecure_http(request),
+            "report_url": sysinfo.issue_url()}
 
 
 class ProfileIn(BaseModel):
