@@ -33,8 +33,8 @@ def _imap_fail(e: Exception):
     if isinstance(e, HTTPException):
         raise e
     if isinstance(e, (sync.SyncError, crypto.CryptoError)):
-        raise HTTPException(502, str(e))
-    raise HTTPException(502, imapclient.friendly_error(e))
+        raise HTTPException(400, str(e))
+    raise HTTPException(400, imapclient.friendly_error(e))
 
 
 # --- Ordner ------------------------------------------------------------------
@@ -289,9 +289,9 @@ def send(data: SendIn, user=Depends(current_user), conn: sqlite3.Connection = De
                                    data.in_reply_to, data.references)
         compose.smtp_send(account, msg, rcpts)
     except compose.SendError as e:
-        raise HTTPException(400 if "Adresse" in str(e) or "Empfänger angeben" in str(e) or "MB" in str(e) else 502, str(e))
+        raise HTTPException(400, str(e))
     except crypto.CryptoError as e:
-        raise HTTPException(502, str(e))
+        raise HTTPException(400, str(e))
     from .. import contacts
     contacts.collect(conn, user["id"], contacts.parse(data.to) + contacts.parse(data.cc) + contacts.parse(data.bcc), "sent")
     audit(conn, user["id"], "mail_sent", f"account:{account['id']}",

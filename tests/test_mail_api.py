@@ -256,7 +256,7 @@ def test_send_reply_forward(env):
     assert anna.post("/api/v1/send", json={"account_id": acc["id"], "to": "kein-at"}).status_code == 400
     FakeSMTP.fail_auth = True
     r = anna.post("/api/v1/send", json={"account_id": acc["id"], "to": "a@b.de", "subject": "x"})
-    assert r.status_code == 502 and "Anmeldung" in r.json()["detail"]
+    assert r.status_code == 400 and "Anmeldung" in r.json()["detail"]
     # Ben kann nicht über Annas Konto senden
     assert env["ben"].post("/api/v1/send", json={"account_id": acc["id"], "to": "a@b.de"}).status_code == 404
 
