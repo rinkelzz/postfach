@@ -153,7 +153,7 @@ def change_lan(data: LanIn, admin=Depends(admin_user), conn: sqlite3.Connection 
 
 # --- Änderungsprotokoll -------------------------------------------------------
 
-AUDIT_CATEGORIES = {"konten": "Mailkonten", "mail": "Mails", "anmeldung": "Anmeldung",
+AUDIT_CATEGORIES = {"konten": "Mailkonten", "mail": "Mails", "ablage": "Ablage auf der NAS", "anmeldung": "Anmeldung",
                     "benutzer": "Benutzer", "einstellungen": "Einstellungen", "sicherung": "Datensicherung"}
 AUDIT_ACTIONS = {
     "account_created": ("konten", "Mailkonto angelegt"),
@@ -164,6 +164,10 @@ AUDIT_ACTIONS = {
     "rule_saved": ("mail", "Regel gespeichert"),
     "rule_deleted": ("mail", "Regel gelöscht"),
     "rule_applied": ("mail", "Regel nachträglich angewendet"),
+    "saved_to_nas": ("ablage", "Auf der NAS abgelegt"),
+    "folder_created": ("ablage", "Ordner auf der NAS angelegt"),
+    "shares_updated": ("einstellungen", "Freigaben für die Ablage geändert"),
+    "user_shares_updated": ("benutzer", "Freigaben eines Benutzers geändert"),
     "login": ("anmeldung", "Anmeldung"),
     "password_changed": ("anmeldung", "Passwort geändert"),
     "profile_updated": ("benutzer", "Eigenes Profil geändert"),

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from .. import compose, crypto, htmlsafe, imapclient, mailparse, sync
+from .. import compose, crypto, htmlsafe, imapclient, mailparse, pdfmail, sync
 from ..db import audit, connect, get_db
 from ..security import current_user
 from ..timeutil import local_iso
@@ -162,6 +162,7 @@ def read_message(message_id: int, images: bool = Query(False, description="exter
         "seen": bool(m["seen"]), "flagged": bool(m["flagged"]), "answered": bool(m["answered"]),
         "text": m["body_text"] or "", "html": html_out, "csp": htmlsafe.csp(images), "remote_blocked": blocked,
         "attachments": [a for a in atts if not (a["inline"] and a["content_id"] and a["mime"].startswith("image/") and m["body_html"])],
+        "pdf_name": pdfmail.default_name(dict(m)),
     }
 
 

@@ -104,6 +104,53 @@ def cross_site(env):
     return None
 
 
+# Freigaben des angemeldeten DSM-Kontos (für die Ablage auf der NAS). Nur beim Laden der App und bei /api/v1/me –
+# nicht bei jeder Anfrage. Gefragt wird DSM auf der NAS selbst, mit der Sitzung des Benutzers (Cookie + SynoToken).
+SHARES_PATHS = ("/", "/api/v1/me")
+DSM_ENDPOINTS = (("http", 5000), ("https", 5001))
+
+
+def dsm_shares(token):
+    import json
+    import ssl
+    cookie = os.environ.get("HTTP_COOKIE", "")
+    if not cookie:
+        return None
+    query = "api=SYNO.FileStation.List&version=2&method=list_share&limit=1000&additional=%5B%22perm%22%5D"
+    if token:
+        query += "&SynoToken=" + quote(token)
+    headers = {"Cookie": cookie}
+    if token:
+        headers["X-SYNO-TOKEN"] = token
+    for scheme, p in DSM_ENDPOINTS:
+        try:
+            if scheme == "https":
+                ctx = ssl.create_default_context()
+                ctx.check_hostname = False      # Loopback auf der NAS selbst, DSM-Zertifikat passt nicht auf 127.0.0.1
+                ctx.verify_mode = ssl.CERT_NONE
+                c = http.client.HTTPSConnection("127.0.0.1", p, timeout=8, context=ctx)
+            else:
+                c = http.client.HTTPConnection("127.0.0.1", p, timeout=8)
+            c.request("GET", "/webapi/entry.cgi?" + query, headers=headers)
+            r = c.getresponse()
+            if r.status != 200:   # z. B. Weiterleitung http → https
+                continue
+            body = json.loads(r.read().decode("utf-8", "replace"))
+        except (OSError, ValueError):
+            continue
+        if not body.get("success"):
+            return None
+        out_ = []
+        for sh in (body.get("data") or {}).get("shares") or []:
+            perm = ((sh.get("additional") or {}).get("perm") or {})
+            right = str(perm.get("share_right") or "").upper()
+            if right == "NA" or not isinstance(sh.get("name"), str):
+                continue
+            out_.append([sh["name"], right == "RW" or (right == "" and bool((perm.get("acl") or {}).get("write")))])
+        return json.dumps(out_, separators=(",", ":"))
+    return None
+
+
 def main():
     qs = parse_qs(os.environ.get("QUERY_STRING", ""), keep_blank_values=True)
     path = (qs.get("p") or ["/"])[0] or "/"
@@ -120,6 +167,10 @@ def main():
     if user:
         headers["X-DSM-User"] = quote(user)
         headers["X-DSM-Admin"] = "1" if is_admin(user) else "0"
+        if path.split("?", 1)[0] in SHARES_PATHS:
+            shares = dsm_shares(token)
+            if shares is not None:
+                headers["X-DSM-Shares"] = quote(shares)
     for key in PASS_HEADERS:
         if os.environ.get(key):
             name = "Content-Type" if key == "CONTENT_TYPE" else key[5:].replace("_", "-").title()

@@ -230,6 +230,7 @@ async function openMessage(id, images) {
         <button class="icon ${m.delete_permanent ? "danger" : ""}" id="rDel" title="${m.delete_permanent ? "Endgültig löschen" : "In den Papierkorb (Entf)"}"
           aria-label="${m.delete_permanent ? "Endgültig löschen" : "In den Papierkorb"}">${ic("trash-2")}</button>
         <button class="icon ${m.flagged ? "on" : ""}" id="rStar" title="Markieren" aria-label="Markieren" aria-pressed="${!!m.flagged}">${ic("star", "star")}</button>
+        <button class="icon" id="rSave" title="Auf der NAS ablegen – Mail als PDF, Anhänge" aria-label="Auf der NAS ablegen">${ic("hard-drive-download")}</button>
         <span class="menuwrap"><button class="icon" id="rMore" title="Weitere Aktionen" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">${ic("ellipsis")}</button>
           <div class="menu hidden" id="rMenu" role="menu">
             <button role="menuitem" id="rUnread">${ic("mail")}Als ungelesen markieren</button>
@@ -241,7 +242,7 @@ async function openMessage(id, images) {
         <div><b>${esc(m.from_name || m.from_addr)}</b> <span class="muted small">${m.from_name ? "&lt;" + esc(m.from_addr) + "&gt;" : ""}</span><br>
         <span class="muted small">${fmtDT(m.date)} · ${esc(m.account_name)}${m.folder && m.folder.role !== "inbox" ? " · " + esc(m.folder.role ? folderName(m.folder) : m.folder.name) : ""}</span></div></div>
       <div class="meta">${row("An", m.to_addrs)}${row("Kopie", m.cc_addrs)}${m.reply_to && m.reply_to !== m.from_addr ? row("Antwort an", m.reply_to) : ""}</div>
-      ${m.attachments.length ? `<div class="atts">${m.attachments.map(a => `<button class="att" data-att="${a.id}" title="${esc(a.filename)} herunterladen">${ic("paperclip")}<span>${esc(a.filename)}</span><small>${fmtBytes(a.size)}</small></button>`).join("")}</div>` : ""}
+      ${m.attachments.length ? `<div class="atts">${m.attachments.map(a => `<span class="attgrp"><button class="att" data-att="${a.id}" title="${esc(a.filename)} herunterladen">${ic("paperclip")}<span>${esc(a.filename)}</span><small>${fmtBytes(a.size)}</small></button><button class="attnas" data-nas="${a.id}" title="${esc(a.filename)} auf der NAS ablegen" aria-label="${esc(a.filename)} auf der NAS ablegen">${ic("hard-drive-download")}</button></span>`).join("")}</div>` : ""}
     </div>
     ${m.remote_blocked ? `<div class="remote">${ic("shield")}Externe Bilder wurden blockiert (Schutz vor Tracking) <button class="mini" id="rImages">Bilder laden</button></div>` : ""}
     <div class="rbody" id="rBody"></div>`;
@@ -276,6 +277,8 @@ async function openMessage(id, images) {
   $("rStar").onclick = () => setFlags(id, { flagged: !m.flagged });
   $("rUnread").onclick = async () => { closeMenu(); await setFlags(id, { seen: false }); readerEmpty(); mail.current = null; renderList(); };
   if ($("rImages")) $("rImages").onclick = () => openMessage(id, true);
+  $("rSave").onclick = () => openSaveDialog(m);
+  $$("#reader [data-nas]").forEach(b => b.onclick = () => openSaveDialog(m, Number(b.dataset.nas)));
   $$("#reader [data-att]").forEach(b => b.onclick = () =>
     downloadFile(`api/v1/messages/${id}/attachments/${b.dataset.att}`, b.querySelector("span").textContent)
       .catch(e => alert(e.message)));
@@ -596,7 +599,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("composeModal").classList.contains("hidden")) { $("cClose").click(); return; }
   if (e.key === "Escape" && $("rMenu") && !$("rMenu").classList.contains("hidden")) { closeMenu(); return; }
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
-  if (e.key === "Delete" && !typing && state.tab === "mail" && $("composeModal").classList.contains("hidden")) {
+  if (e.key === "Delete" && !typing && state.tab === "mail" && $("composeModal").classList.contains("hidden")
+      && $("saveModal").classList.contains("hidden")) {
     if (mail.sel.size) bulkAction("delete");
     else if (mail.current) deleteMessage(mail.current);
   }

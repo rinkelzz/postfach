@@ -11,7 +11,7 @@ Ein E-Mail-Programm für IMAP-Konten – als Paket auf der eigenen Synology NAS,
 Mehrere Benutzer, jeder mit seinen eigenen Mailkonten, alle Posteingänge in einer Liste. Wer in DSM angemeldet ist,
 ist es auch hier. Die Mails bleiben auf dem Mailserver, die NAS hält nur einen Zwischenspeicher für schnelles Suchen.
 
-> **Stand:** Version 0.5 – mit Adressbuch und Mehrfachauswahl – Lesen und Senden, neue Mails sofort (IMAP IDLE) mit Browser-Benachrichtigung,
+> **Stand:** Version 0.9 – Mails als PDF und Anhänge direkt auf der NAS ablegen – Lesen und Senden, Adressbuch, Mehrfachauswahl, neue Mails sofort (IMAP IDLE) mit Browser-Benachrichtigung,
 > Löschen/Papierkorb, Verschieben, automatisch gespeicherte Entwürfe, Regeln und **Microsoft 365** (Anmeldung
 > mit Code, OAuth2) – siehe [Fahrplan](#fahrplan).
 
@@ -23,6 +23,7 @@ ist es auch hier. Die Mails bleiben auf dem Mailserver, die NAS hält nur einen 
 - [Benutzer und Rechte](#benutzer-und-rechte)
 - [Mailkonto einrichten](#mailkonto-einrichten)
 - [Regeln](#regeln)
+- [Auf der NAS ablegen](#auf-der-nas-ablegen)
 - [Sicherheit der Mails](#sicherheit-der-mails)
 - [Fahrplan](#fahrplan)
 - [Installation auf der Synology](#installation-auf-der-synology)
@@ -44,6 +45,8 @@ ist es auch hier. Die Mails bleiben auf dem Mailserver, die NAS hält nur einen 
   markieren – die Markierungen landen auch am Mailserver, sind also in Outlook oder am Handy genauso zu sehen.
 - **Aufräumen**: Löschen in den Papierkorb (Taste Entf), dort endgültig; Verschieben in andere Ordner – auch für
   **mehrere Mails auf einmal** (Häkchen, Umschalt-Klick für einen Bereich), dazu gelesen/ungelesen.
+- **Auf der NAS ablegen**: die Mail als PDF und Anhänge mit einem Klick direkt in einen freigegebenen Ordner speichern –
+  mit Ordnerauswahl, neuen Ordnern und änderbaren Dateinamen, nach den Rechten aus DSM.
 - **Adressbuch** je Benutzer: sammelt automatisch, wem man schreibt und wer einem schreibt (ohne noreply & Co.), von Hand
   ergänzbar (Firma, Telefon, Notiz). Beim Schreiben schlägt Postfach passende Adressen vor – häufige zuerst.
 - **Entwürfe** werden beim Schreiben alle 30 Sekunden im Entwürfe-Ordner gespeichert – auch in Outlook oder am Handy
@@ -149,6 +152,32 @@ Besitzer, auch Admins nicht.
 
 ![Regeln](docs/screenshots/regeln.png)
 
+## Auf der NAS ablegen
+
+Rechnungen, Befunde, Verträge: Mit **Auf der NAS ablegen** (Symbol Festplatte mit Pfeil) beim Lesen einer Mail speichert Postfach die **Mail als PDF** und
+die **Anhänge** direkt in einen Ordner auf der NAS – ohne Umweg über den Download-Ordner. Im Dialog hakst du an, was
+abgelegt wird, änderst bei Bedarf die Dateinamen (Vorschlag: `2026-12-07 Absender – Betreff.pdf`), klickst dich zum
+Zielordner durch oder legst einen neuen an. Das Festplatten-Symbol neben einem Anhang legt nur diesen ab. Der zuletzt benutzte Ordner ist
+beim nächsten Mal schon gewählt. Vorhandene Dateien werden nie überschrieben – bei gleichem Namen hängt Postfach „(2)“ an.
+
+Das PDF enthält Logo und Firmennamen, Betreff, Von, An, Kopie, Datum, den Text und die Liste der Anhänge. Es entsteht
+ohne Zusatzbibliotheken direkt auf der NAS; HTML-Mails kommen deshalb als Text hinein (ohne Bilder und Layout).
+
+**Einrichten (Admin):**
+
+1. **Verwaltung → Ablage:** die freigegebenen Ordner einschalten, die in Frage kommen (z. B. `Dokumente`, `homes`).
+2. In DSM dem Paketbenutzer Schreibrechte geben: **Systemsteuerung → Freigegebener Ordner → Bearbeiten →
+   Berechtigungen** → oben **System-interner Benutzer** → `postfach` **Lesen/Schreiben**. Die Seite „Ablage“ zeigt, wo
+   das noch fehlt.
+3. **Rechte:** Wer sich mit seinem DSM-Konto anmeldet, sieht nur die Freigaben, in die er in DSM schreiben darf – in
+   `homes` nur seinen eigenen Ordner. Benutzern mit eigenem Passwort hakst du die Freigaben unter **Benutzer →
+   Bearbeiten** an. Admins ohne DSM-Konto dürfen in alle eingeschalteten.
+
+Jede Ablage steht im Änderungsprotokoll. Liegt der Ordner im [Ordner-Regal](https://github.com/rinkelzz/ordner-regal),
+taucht die Datei dort automatisch auf.
+
+![Auf der NAS ablegen](docs/screenshots/ablegen.png)
+
 ## Sicherheit der Mails
 
 - **Passwörter der Mailkonten** müssen für IMAP/SMTP lesbar bleiben und werden deshalb **verschlüsselt** gespeichert
@@ -173,7 +202,9 @@ Mehr in [SECURITY.md](SECURITY.md).
 | 0.2 | Neue Mails sofort (IMAP IDLE), Browser-Benachrichtigung, Löschen/Papierkorb, Verschieben, Entwürfe |
 | 0.3 | Regeln: verschieben, weiterleiten, Papierkorb – für neue Mails, „Jetzt anwenden“ für vorhandene |
 | 0.4 | Microsoft 365 per OAuth2 (Anmeldung mit Code) – Gmail bleibt beim App-Passwort |
-| **0.5** | **Mehrfachauswahl (löschen, verschieben, markieren), Adressbuch mit Vorschlägen, Gmail-Anleitung** |
+| 0.5 | Mehrfachauswahl (löschen, verschieben, markieren), Adressbuch mit Vorschlägen, Gmail-Anleitung |
+| 0.6 – 0.8 | Neues Erscheinungsbild, zentrale Paketquelle „Lapalutschi Apps“, Clickjacking-Schutz, LAN-Zugriff abschaltbar, „Problem melden“ |
+| **0.9** | **Mail als PDF und Anhänge direkt auf der NAS ablegen, nach DSM-Rechten** |
 
 ## Installation auf der Synology
 
@@ -291,4 +322,5 @@ its own DSM window with single sign-on for DSM users. The user interface is Germ
 - New mail arrives instantly via IMAP IDLE with browser notifications; delete to trash, move, auto-saved drafts.
 - Server-side rules for new inbox mail (move, forward, trash) with mail-loop protection.
 - Multi-select (delete, move, mark read), per-user address book with autocomplete.
+- Save a mail as PDF (pure Python) and its attachments straight into NAS shared folders, honouring DSM share permissions.
 - Microsoft 365 via OAuth2 device-code sign-in (XOAUTH2 for IMAP and SMTP), using the customer's own Entra app registration.

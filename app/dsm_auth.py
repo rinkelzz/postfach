@@ -87,7 +87,15 @@ def proxy_info(request) -> Optional[Dict]:
     if peer not in LOOPBACK or forwarded or not hmac.compare_digest(sent, proxy_secret()):
         return None
     user = urllib.parse.unquote(request.headers.get("x-dsm-user", "")).strip()
+    shares = None
+    raw = request.headers.get("x-dsm-shares")
+    if raw is not None and user:
+        try:
+            shares = [(str(n), bool(w)) for n, w in json.loads(urllib.parse.unquote(raw))][:2000]
+        except (ValueError, TypeError):
+            shares = None
     return {
+        "shares": shares,
         "user": user[:USERNAME_MAX] if user else "",
         "admin": request.headers.get("x-dsm-admin") == "1",
         "base": request.headers.get("x-pf-proxy-base", "app.cgi"),
@@ -180,8 +188,32 @@ def local_dsm_url(url: str) -> Optional[str]:
         return None
     return url
 
-def dsm_password_check(conn: sqlite3.Connection, username: str, password: str, otp: str = "") -> str:
-    """Fragt DSM, ob die Zugangsdaten stimmen.
+def parse_share_list(body) -> Optional[list]:
+    """Antwort von SYNO.FileStation.List/list_share (additional=perm) → [(Freigabe, darf schreiben)] oder None."""
+    if not isinstance(body, dict) or not body.get("success"):
+        return None
+    shares = (body.get("data") or {}).get("shares")
+    if not isinstance(shares, list):
+        return None
+    out = []
+    for sh in shares:
+        if not isinstance(sh, dict) or not isinstance(sh.get("name"), str):
+            continue
+        perm = ((sh.get("additional") or {}).get("perm") or {})
+        right = str(perm.get("share_right") or "").upper()
+        if right == "NA":
+            continue
+        out.append((sh["name"], right == "RW" or (right == "" and bool((perm.get("acl") or {}).get("write")))))
+    return out
+
+
+LIST_SHARE_QUERY = {"api": "SYNO.FileStation.List", "version": "2", "method": "list_share",
+                    "additional": '["perm"]', "limit": "1000"}
+
+
+def dsm_password_check(conn: sqlite3.Connection, username: str, password: str, otp: str = "",
+                       shares_out: Optional[dict] = None) -> str:
+    """Fragt DSM, ob die Zugangsdaten stimmen. Mit shares_out kommen die Freigaben des Kontos dazu.
     Ergebnis: ok | wrong | otp | blocked | unreachable"""
     # Nur Adressen auf der NAS selbst – auch ein alter oder von Hand eingetragener Wert wird hier nochmals geprüft.
     base = local_dsm_url(get_setting(conn, "dsm_url") or DEFAULT_DSM_URL) or DEFAULT_DSM_URL
@@ -207,6 +239,15 @@ def dsm_password_check(conn: sqlite3.Connection, username: str, password: str, o
         return "unreachable"
     if body.get("success"):
         sid = (body.get("data") or {}).get("sid")
+        if sid and shares_out is not None:
+            try:
+                q = urllib.parse.urlencode({**LIST_SHARE_QUERY, "_sid": sid})
+                with opener.open(base + "/webapi/entry.cgi?" + q, timeout=10) as r:
+                    parsed = parse_share_list(json.loads(r.read().decode("utf-8", "replace")))
+                if parsed is not None:
+                    shares_out["shares"] = parsed
+            except (OSError, ValueError, urllib.error.URLError):
+                pass
         if sid:  # Sitzung bei DSM gleich wieder schließen
             try:
                 q = urllib.parse.urlencode({"api": "SYNO.API.Auth", "version": "6", "method": "logout",

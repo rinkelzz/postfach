@@ -2,6 +2,26 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.9.0] – 2026-12-07
+
+### Neu
+- **Auf der NAS ablegen:** Mit dem neuen Knopf „Auf der NAS ablegen“ beim Lesen einer Mail landen die Mail als **PDF** und die **Anhänge** direkt
+  in einem Ordner auf der NAS – ohne erst herunterzuladen. Im Dialog wählt man, was abgelegt wird, kann jeden
+  Dateinamen ändern (Vorschlag fürs PDF: „2026-12-07 Absender – Betreff.pdf“), klickt sich durch die Ordner und legt bei
+  Bedarf einen neuen an. Das gleiche Symbol neben jedem Anhang öffnet den Dialog nur für diesen Anhang. Der zuletzt benutzte Ordner ist
+  beim nächsten Mal schon gewählt.
+- **Das PDF** enthält Firmenlogo und -namen, Betreff, Von, An, Kopie, Datum, den Text der Mail und die Liste der Anhänge,
+  dazu Seitenzahlen. Es entsteht ohne Zusatzbibliotheken – HTML-Mails kommen als Text hinein, ohne Bilder und Layout.
+- **Vorhandene Dateien werden nie überschrieben:** Bei gleichem Namen hängt Postfach „(2)“, „(3)“ … an.
+- **Verwaltung → Ablage:** Der Admin schaltet ein, welche freigegebenen Ordner in Frage kommen, und sieht, ob der
+  Paketbenutzer `postfach` dort schreiben darf.
+- **Rechte wie in DSM:** Wer sich mit seinem DSM-Konto anmeldet (DSM-Fenster oder DSM-Passwort), sieht nur Freigaben,
+  in die er in DSM schreiben darf – in „homes“ nur den eigenen Ordner. Benutzern mit eigenem Passwort hakt der Admin die
+  Freigaben unter „Benutzer → Bearbeiten“ an.
+- Jede Ablage und jeder neue Ordner steht im Änderungsprotokoll (neue Kategorie „Ablage auf der NAS“).
+
+### Technik
+- Datenbank-Migration 6 (Schema-Version 6): Tabellen `shares` und `share_access`, Spalte `users.dsm_synced_at`.
 ## [0.8.1] – 2026-12-06
 
 ### Behoben
@@ -184,6 +204,7 @@ Erste Version: **Lesen und Senden**.
 - Nächtliche Datensicherung in einen freigegebenen Ordner, Wiederherstellen per Klick, alte Sicherungen löschbar.
 - Updates übers Paket-Zentrum (die App ist ihre eigene Paketquelle), Änderungsprotokoll mit CSV-Export, Port änderbar.
 
+[0.9.0]: https://github.com/rinkelzz/postfach/releases/tag/v0.9.0
 [0.8.1]: https://github.com/rinkelzz/postfach/releases/tag/v0.8.1
 [0.8.0]: https://github.com/rinkelzz/postfach/releases/tag/v0.8.0
 [0.7.0]: https://github.com/rinkelzz/postfach/releases/tag/v0.7.0

@@ -145,7 +145,7 @@ async function showTab(name) {
 }
 
 // ---------- Verwaltung ----------
-const ADMIN_SECS = ["benutzer", "konten", "einstellungen", "system", "protokoll"];
+const ADMIN_SECS = ["benutzer", "konten", "einstellungen", "ablage", "system", "protokoll"];
 function showAdminSec(key) {
   if (!ADMIN_SECS.includes(key)) key = "benutzer";
   $$("#adminNav [data-asec]").forEach(b => b.classList.toggle("active", b.dataset.asec === key));
@@ -163,6 +163,7 @@ async function loadAdmin() {
   state.users = await api("users");
   showUsers();
   jobs.push(initAudit().catch(e => { $("alErr").textContent = e.message; }));
+  jobs.push(loadShares().catch(e => { $("shErr").textContent = e.message; }));
   if (window.loadAllAccounts) jobs.push(loadAllAccounts().catch(e => { $("aaErr").textContent = e.message; }));
   await Promise.all(jobs);
 }
@@ -193,8 +194,9 @@ function openUserEdit(id) {
       <label class="inline"><input type="checkbox" data-f="is_admin" ${u.is_admin ? "checked" : ""}> Admin</label>
       <label class="inline"><input type="checkbox" data-f="active" ${u.active ? "checked" : ""}> aktiv</label>
       <button class="primary" data-save>Speichern</button><button data-cancel>Abbrechen</button>
-    </div></div></td>`;
+    </div><div class="ushares" data-shares><span class="muted small">Ablage auf der NAS wird geladen …</span></div></div></td>`;
   tr.after(row);
+  userShares(id, row.querySelector("[data-shares]")).catch(e => { row.querySelector("[data-shares]").textContent = e.message; });
   row.querySelector("[data-cancel]").onclick = () => row.remove();
   row.querySelector("[data-save]").onclick = async () => {
     $("uErr").textContent = "";
@@ -204,11 +206,51 @@ function openUserEdit(id) {
     if (f("password").value) body.password = f("password").value;
     try {
       await api(`users/${id}`, { method: "PATCH", body });
+      const boxes = row.querySelectorAll("[data-ushare]");
+      if (boxes.length) await api(`users/${id}/shares`, { method: "PUT",
+        body: { shares: Array.from(boxes).filter(b => b.checked).map(b => b.dataset.ushare) } });
       state.users = await api("users"); showUsers(); okMsg($("uErr"), "Gespeichert.");
       if (id === state.me.id) { state.me = await api("me"); showMe(); }
     } catch (e) { $("uErr").textContent = e.message; }
   };
 }
+async function userShares(id, box) {
+  const [info, all] = await Promise.all([api(`users/${id}/shares`), state.shares ? state.shares : api("settings/shares").then(r => r.shares)]);
+  state.shares = all;
+  const on = all.filter(x => x.enabled);
+  if (info.dsm) {
+    box.innerHTML = `<span class="muted small">Ablage auf der NAS: meldet sich mit dem DSM-Konto an – es gelten die Rechte aus DSM${info.dsm_shares.length
+      ? " (zuletzt: " + info.dsm_shares.map(esc).join(", ") + ")" : ""}.</span>`;
+    return;
+  }
+  if (!on.length) { box.innerHTML = '<span class="muted small">Ablage auf der NAS: noch keine Freigabe eingeschaltet (Verwaltung → Ablage).</span>'; return; }
+  box.innerHTML = `<span class="small"><b>Darf auf der NAS ablegen in:</b></span> ` + on.map(x =>
+    `<label class="inline small"><input type="checkbox" data-ushare="${esc(x.name)}" ${info.shares.some(n => n.toLowerCase() === x.name.toLowerCase()) ? "checked" : ""}> ${esc(x.name)}${x.name.toLowerCase() === "homes" ? " (nur eigener Ordner)" : ""}</label>`).join(" ");
+}
+
+// Ablage
+async function loadShares() {
+  state.shares = (await api("settings/shares")).shares;
+  showShares();
+}
+function showShares() {
+  const list = state.shares || [];
+  $("shTable").innerHTML = list.length ? `<thead><tr><th>für die Ablage</th><th>Freigabe</th><th>Pfad</th><th>Paketbenutzer „postfach“</th></tr></thead><tbody>` +
+    list.map(x => `<tr><td><input type="checkbox" data-share="${esc(x.name)}" ${x.enabled ? "checked" : ""} aria-label="${esc(x.name)} einschalten"></td>
+      <td><b>${esc(x.name)}</b></td><td class="muted small">${esc(x.path)}</td>
+      <td>${x.writable ? `<span class="ok">${ic("check")} darf schreiben</span>` : x.readable ? '<span class="err">nur lesen – Schreibrecht fehlt</span>'
+        : `<span class="err">${ic("x")} keine Rechte</span>`}</td></tr>`).join("") + "</tbody>"
+    : '<tbody><tr><td class="muted">Keine freigegebenen Ordner gefunden.</td></tr></tbody>';
+}
+async function saveShares() {
+  $("shErr").textContent = "";
+  try {
+    state.shares = (await api("settings/shares", { method: "PUT",
+      body: { enabled: $$("#shTable [data-share]").filter(b => b.checked).map(b => b.dataset.share) } })).shares;
+    showShares(); okMsg($("shErr"), "Gespeichert.");
+  } catch (e) { $("shErr").textContent = e.message; }
+}
+
 async function createUser() {
   $("uErr").textContent = "";
   const body = { username: $("nuName").value.trim(), display_name: $("nuDisplay").value.trim() || $("nuName").value.trim(),
@@ -505,6 +547,7 @@ $("loginBtn").onclick = login;
 ["lu", "lp", "lo"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") login(); }));
 $$("#tabs button, #userChip").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $$("#adminNav [data-asec]").forEach(b => b.onclick = () => showAdminSec(b.dataset.asec));
+$("shSave").onclick = saveShares;
 $("uShowInactive").onchange = showUsers;
 $("nuSave").onclick = createUser;
 $("setBtn").onclick = saveSettings;

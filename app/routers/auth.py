@@ -75,7 +75,8 @@ def login(data: LoginIn, request: Request, response: Response, conn: sqlite3.Con
         user = None
         # Zweiter Weg: Zugangsdaten des DSM-Kontos
         if get_setting(conn, "dsm_login") == "1" and username and data.password:
-            result = dsm_password_check(conn, username, data.password, (data.otp_code or "").strip())
+            dsm_shares: dict = {}
+            result = dsm_password_check(conn, username, data.password, (data.otp_code or "").strip(), dsm_shares)
             if result == "otp":
                 raise HTTPException(401, "otp_required")
             if result == "otp_wrong":
@@ -86,6 +87,9 @@ def login(data: LoginIn, request: Request, response: Response, conn: sqlite3.Con
                 user, error = dsm_user_row(conn, username, is_dsm_admin(username))
                 if not user:
                     raise HTTPException(403, error)
+                if "shares" in dsm_shares:  # sonst (DSM-Abfrage fehlgeschlagen) bleiben die bisherigen Rechte
+                    from ..shares import store_dsm_access
+                    store_dsm_access(conn, user["id"], dsm_shares["shares"])
                 via = "dsm"
         if not user:
             note_failure(key)

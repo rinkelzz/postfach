@@ -79,7 +79,7 @@ def test_index_uses_proxy_base():
 def test_login_with_dsm_password(admin, monkeypatch):
     calls = []
 
-    def fake_check(conn, username, password, otp=""):
+    def fake_check(conn, username, password, otp="", shares_out=None):
         calls.append((username, otp))
         if password != "dsm-pass":
             return "wrong"

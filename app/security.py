@@ -78,6 +78,10 @@ def current_user(request: Request, conn: sqlite3.Connection = Depends(get_db)) -
         if not user:
             raise HTTPException(status.HTTP_403_FORBIDDEN, error)
         request.state.via_dsm = True
+        if proxied.get("shares") is not None:  # app.cgi hat die Freigaben des DSM-Kontos mitgeschickt
+            from .shares import store_dsm_access
+            store_dsm_access(conn, user["id"], proxied["shares"])
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
         return user
     token = request.headers.get(SESSION_HEADER) or request.cookies.get(SESSION_COOKIE)
     user = _user_from_session(conn, token) if token else None

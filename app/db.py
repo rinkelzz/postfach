@@ -207,6 +207,29 @@ CREATE INDEX IF NOT EXISTS idx_contacts_owner ON contacts(owner_id, hidden)
 """)
 
 
+def _m6_ablage(conn: sqlite3.Connection) -> None:
+    """Version 0.6: Ablage auf der NAS – freigegebene Ordner, Rechte pro Benutzer."""
+    _run(conn, """
+CREATE TABLE IF NOT EXISTS shares (
+    name        TEXT PRIMARY KEY COLLATE NOCASE,  -- Name der Freigabe in DSM
+    path        TEXT NOT NULL,                    -- z. B. /volume1/Dokumente
+    enabled     INTEGER NOT NULL DEFAULT 0,       -- vom Admin für die Ablage eingeschaltet
+    seen_at     TEXT,
+    created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS share_access (
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    share      TEXT NOT NULL COLLATE NOCASE,
+    can_write  INTEGER NOT NULL DEFAULT 0,
+    source     TEXT NOT NULL,                     -- dsm = aus DSM übernommen, manual = vom Admin angehakt
+    PRIMARY KEY (user_id, share, source)
+)
+""")
+    if "dsm_synced_at" not in _columns(conn, "users"):
+        conn.execute("ALTER TABLE users ADD COLUMN dsm_synced_at TEXT")  # zuletzt Freigaben aus DSM übernommen
+
+
 # Version → Schritt. Nur anhängen, nie ändern!
 MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _m1_basis,
@@ -214,6 +237,7 @@ MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {
     3: _m3_regeln,
     4: _m4_oauth,
     5: _m5_adressbuch,
+    6: _m6_ablage,
 }
 SCHEMA_VERSION = max(MIGRATIONS)
 

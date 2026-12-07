@@ -65,6 +65,14 @@ Unterstützt wird jeweils die neueste Version unter [Releases](https://github.co
   Weiterleiten nur an gültige fremde Adressen (nicht an die eigene), weitergeleitete Mails tragen `Auto-Submitted:
   auto-forwarded` und eine eigene Kennung; automatische Mails, Rückläufer und schon weitergeleitete Mails werden nie
   weitergeleitet, höchstens 50 Weiterleitungen pro Konto und Stunde. „Jetzt anwenden“ leitet nie weiter.
+- **Ablage auf der NAS:** nur in Freigaben, die der Admin eingeschaltet hat. Für DSM-Konten gelten die Schreibrechte, die
+  DSM selbst meldet (`SYNO.FileStation.List/list_share`, abgefragt mit der Sitzung des Benutzers auf der NAS selbst bzw.
+  beim Login mit DSM-Passwort); in `homes` nur der eigene Ordner, außer DSM erlaubt die ganze Freigabe. Eigene Konten nur
+  in vom Admin angehakte Freigaben. Pfade werden bei jeder Anfrage geprüft: kein `..`, keine absoluten Pfade, keine
+  DSM-Systemordner (`@eaDir`, `#recycle`, `#snapshot` …), symbolische Links, die aus der Freigabe führen, werden abgelehnt.
+  Dateinamen werden bereinigt (keine `/ \ : * ? " < > |`, keine Steuerzeichen, kein führender Punkt). Dateien werden mit
+  `O_EXCL` angelegt – vorhandene Dateien werden nie überschrieben. Geschrieben wird als Paketbenutzer `postfach`; jede
+  Ablage steht im Änderungsprotokoll.
 - **Server-Adressen** sind frei wählbar (eigene Mailserver, eigene Ports). Damit kann jeder, der Konten anlegen darf,
   die NAS Verbindungen zu beliebigen Servern aufbauen lassen. Wer das nicht möchte, schaltet unter
   **Verwaltung → Einstellungen** ab, dass Benutzer selbst Konten hinzufügen – dann gilt das auch für den Verbindungstest.

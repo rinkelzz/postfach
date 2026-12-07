@@ -319,6 +319,35 @@ main:has(.mail:not(.hidden)) { max-width: none; padding: 0; }
 .att span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .att small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .remote { background: #fef3c7; color: #78350f; padding: 8px 24px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.attgrp { display: inline-flex; align-items: stretch; max-width: 100%; }
+.attgrp .att { border-top-right-radius: 0; border-bottom-right-radius: 0; min-width: 0; }
+.attnas { display: inline-flex; align-items: center; border: 1px solid var(--line); border-left: 0; border-radius: 0 8px 8px 0; padding: 4px 8px; background: var(--card); color: var(--muted); cursor: pointer; }
+.attnas:hover { color: var(--accent); }
+.attnas:hover { background: var(--bg); }
+
+/* Auf der NAS ablegen */
+.savecard { width: min(620px, 100%); }
+.svitems { display: grid; gap: 6px; margin-bottom: 12px; }
+.svitem { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.svitem .ico { display: inline-flex; color: var(--muted); }
+.svitem .svname { min-width: 0; padding: 5px 8px; font-size: 13.5px; }
+.svitem small { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.svpick { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.svhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.svhead select { width: auto; max-width: 220px; padding: 5px 8px; }
+.crumbs { font-size: 13.5px; min-width: 0; word-break: break-word; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+.svdirs { max-height: 240px; min-height: 120px; overflow-y: auto; padding: 4px; display: grid; align-content: start; }
+.svdir { display: flex; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; width: 100%; border: 0; background: none; padding: 7px 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.svdir:hover, .svdir:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.svdir.up { color: var(--muted); font-size: 13px; }
+.svempty { padding: 10px; }
+.svnone { padding: 14px; font-size: 14px; line-height: 1.5; }
+.svnew { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.svnew input { flex: 1; min-width: 0; padding: 5px 8px; }
+.ushares { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
 html.dark .remote { background: #422006; color: #fde68a; }
 .rbody { flex: 1; overflow: auto; padding: 0; }
 .rbody iframe { width: 100%; border: 0; display: block; background: #fff; min-height: 100%; }
@@ -424,4 +453,10 @@ input[type=color] { padding: 2px; width: 48px; height: 36px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
   .i.spin { animation-duration: 3s; }
+}
+@media (max-width: 720px) {
+  .svitem { grid-template-columns: auto auto 1fr; }
+  .svitem small { grid-column: 3; }
+  .modal:has(.savecard) { padding: 0; }
+  .savecard { min-height: 100%; border-radius: 0; }
 }
