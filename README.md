@@ -324,3 +324,27 @@ its own DSM window with single sign-on for DSM users. The user interface is Germ
 - Multi-select (delete, move, mark read), per-user address book with autocomplete.
 - Save a mail as PDF (pure Python) and its attachments straight into NAS shared folders, honouring DSM share permissions.
 - Microsoft 365 via OAuth2 device-code sign-in (XOAUTH2 for IMAP and SMTP), using the customer's own Entra app registration.
+
+## Optionaler MCP-Zugriff
+
+Unter **Mein Zugang → MCP-Zugriff** kann jeder Benutzer für seine eigenen aktiven Konten
+einzeln **Mails lesen** und **Löschen (Papierkorb)** auswählen. Anfangs ist alles aus.
+Mit jeder der beiden Freigaben darf der Client Kopfzeilen aller synchronisierten Ordner
+suchen, auch von Entwürfen und gesendeten Nachrichten. Die Suche liefert bis zu 30 Treffer.
+Nur Lesen gibt zusätzlich den Text frei (maximal 50.000 Zeichen, ohne Anhänge, ohne Gelesen-Markierung).
+Löschen erlaubt das Verschieben einer einzelnen Mail per IMAP MOVE. Fehlt der Papierkorb
+oder MOVE, stimmt die Ordnerkennung nicht mehr oder liegt die Mail schon im Papierkorb, wird abgebrochen.
+Für die automatische Leerung des Papierkorbs gelten die Regeln des Mailanbieters.
+
+1. Rechte auswählen und speichern. Den einmal angezeigten Schlüssel sicher beim Client hinterlegen.
+   Jedes Speichern ersetzt den bisherigen Schlüssel für alle freigegebenen Konten dieses Benutzers.
+2. Einen Client mit Streamable HTTP und Bearer-Authentifizierung über HTTPS mit dem App-Pfad
+   `/mcp` verbinden. Der Header lautet `Authorization: Bearer <Schlüssel>`.
+   Schlüssel nie in URLs oder Chats eintragen. Der Endpunkt akzeptiert keine Browser-Origin.
+   Für ChatGPT-Umgebungen ohne eigene Bearer-Header ist ein authentifizierter Vermittler
+   nötig, etwa ein OAuth-Gateway. Keinen anonymen Proxy einrichten.
+3. Im Client die Werkzeuge neu laden und für `mail_trash` eine Bestätigung verlangen.
+   Die App prüft die Rechte bei jedem Aufruf. Sie zeigt selbst keine Rückfrage pro Mail an.
+   Mailinhalte können fremde Anweisungen enthalten. Nur vertrauenswürdige Clients verwenden.
+4. Über **Alle Freigaben widerrufen** den Schlüssel sperren. Änderungen und Werkzeugaufrufe
+   stehen im Änderungsprotokoll. Die App-Sicherung enthält keine MCP-Freigaben.

@@ -419,6 +419,19 @@
       <div class="err" id="meErr"></div>
     </section>
     <section class="card">
+      <h2>MCP-Zugriff</h2>
+      <p class="muted small">Jede Freigabe erlaubt die Suche in Kopfzeilen aller Ordner, einschließlich Absender, Betreff und Datum.
+      Lesen gibt zusätzlich den Nachrichtentext frei. Löschen verschiebt nur in den Papierkorb und erfordert IMAP MOVE.</p>
+      <div id="mcpAccounts"></div>
+      <p class="small">Speichern ersetzt den bisherigen Schlüssel. Wer ihn besitzt, kann die ausgewählten Rechte nutzen.</p>
+      <div class="row">
+        <button id="mcpSave" class="primary" disabled>Speichern und Schlüssel erstellen</button>
+        <button id="mcpRevoke" disabled>Alle Freigaben widerrufen</button>
+      </div>
+      <p id="mcpStatus" role="status"></p>
+      <input id="mcpKey" class="hidden" aria-label="MCP-Schlüssel" readonly autocomplete="off" style="width:100%">
+    </section>
+    <section class="card">
       <h2>Benachrichtigungen</h2>
       <p class="muted small" style="margin-top:0">Bei neuer Mail im Posteingang zeigt der Browser einen Hinweis – solange Postfach in einem Tab
         (oder im DSM-Fenster) geöffnet ist. Gilt für dieses Gerät und diesen Browser.</p>
