@@ -73,6 +73,7 @@ def _strip_secrets(db: sqlite3.Connection) -> None:
     db.execute("DELETE FROM folders")
     # Browser-Sitzungen gehören nicht in eine Sicherung (nach dem Wiederherstellen bleibt man trotzdem angemeldet)
     db.execute("DELETE FROM sessions")
+    db.execute("DELETE FROM mcp_grants")
     db.commit()
     db.execute("VACUUM")
 

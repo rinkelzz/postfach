@@ -231,6 +231,23 @@ CREATE TABLE IF NOT EXISTS share_access (
 
 
 # Version → Schritt. Nur anhängen, nie ändern!
+def _m7_mcp(conn: sqlite3.Connection) -> None:
+    conn.execute("""CREATE TABLE mcp_grants (
+        account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+        owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL,
+        can_read INTEGER NOT NULL,
+        can_trash INTEGER NOT NULL
+    )""")
+    conn.execute("""CREATE TRIGGER mcp_reset AFTER UPDATE OF owner_id, email, imap_host,
+        imap_port, imap_user, active ON accounts
+        WHEN OLD.owner_id != NEW.owner_id OR OLD.email != NEW.email OR OLD.imap_host != NEW.imap_host
+        OR OLD.imap_port != NEW.imap_port OR OLD.imap_user != NEW.imap_user OR NEW.active=0
+        BEGIN DELETE FROM mcp_grants WHERE account_id=OLD.id; END""")
+    conn.execute("""CREATE TRIGGER mcp_disable AFTER UPDATE OF active ON users WHEN NEW.active=0
+        BEGIN DELETE FROM mcp_grants WHERE owner_id=OLD.id; END""")
+
+
 MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _m1_basis,
     2: _m2_mail,
@@ -238,6 +255,7 @@ MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {
     4: _m4_oauth,
     5: _m5_adressbuch,
     6: _m6_ablage,
+    7: _m7_mcp,
 }
 SCHEMA_VERSION = max(MIGRATIONS)
 

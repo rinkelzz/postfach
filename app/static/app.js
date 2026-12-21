@@ -73,6 +73,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 // ---------- Start, Anmeldung, Reiter ----------
 const TABS = ["mail", "contacts", "accounts", "admin", "me"];
 function showLogin() {
+  clearMcp();
   $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden");
   setTimeout(() => $("lu").focus(), 0);
 }
@@ -130,6 +131,7 @@ function showMe() {
 async function showTab(name) {
   if (!TABS.includes(name)) name = "mail";
   state.tab = name;
+  if (name !== "me") clearMcp();
   $$("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   $("userChip").classList.toggle("active", name === "me");
   $$(".page").forEach(p => p.classList.toggle("hidden", p.dataset.page !== name));
@@ -458,6 +460,7 @@ const THEME_SW = { classic: ["#f4f5f7", "#ffffff", "#0f766e"], dsm: ["#eef2f7", 
 const THEME_INFO = { classic: "Petrol, hell – bei dunklem Gerät automatisch dunkel", dsm: "Blau wie DSM 7, passt ins DSM-Fenster",
                      dark: "Immer dunkel, Bernstein als Akzent", warm: "Sandtöne, größere Schrift und Knöpfe" };
 function loadMe() {
+  loadMcp();
   $("meName").value = state.me.display_name;
   $("meInfo").textContent = `Benutzername: ${state.me.username}` + (state.me.is_admin ? " · Admin" : "") +
     (state.me.via_dsm ? " · angemeldet über DSM" : "");
@@ -587,3 +590,49 @@ start().catch(showLogin);
   if (!h || !window.ResizeObserver) return;
   new ResizeObserver(() => { if (h.offsetHeight) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px"); }).observe(h);
 })();
+
+function clearMcp() {
+  $("mcpKey").value = "";
+  $("mcpKey").classList.add("hidden");
+  $("mcpAccounts").replaceChildren();
+  $("mcpStatus").textContent = "";
+  $("mcpSave").disabled = $("mcpRevoke").disabled = true;
+}
+
+async function loadMcp() {
+  clearMcp();
+  try {
+    const accounts = await api("mcp-access");
+    $("mcpAccounts").innerHTML = accounts.map(a => `
+      <fieldset data-mcp="${a.id}"><legend>${esc(a.email)}</legend>
+        <div class="row">
+          <label><input type="checkbox" class="mcpRead" ${a.can_read ? "checked" : ""}> Mails lesen</label>
+          <label><input type="checkbox" class="mcpTrash" ${a.can_trash ? "checked" : ""}> Löschen (Papierkorb)</label>
+        </div>
+      </fieldset>`).join("");
+    $("mcpSave").disabled = !accounts.length;
+    $("mcpRevoke").disabled = !accounts.some(a => a.can_read || a.can_trash);
+    if (!accounts.length) $("mcpStatus").textContent = "Keine aktiven Mailkonten.";
+  } catch (e) { $("mcpStatus").textContent = e.message; }
+}
+
+async function saveMcp(revoke) {
+  const grants = revoke ? [] : Array.from(document.querySelectorAll("[data-mcp]"), box => ({
+    account_id: Number(box.dataset.mcp), read: box.querySelector(".mcpRead").checked,
+    trash: box.querySelector(".mcpTrash").checked
+  })).filter(g => g.read || g.trash);
+  if (!confirm(grants.length ? "Freigaben übernehmen und bisherigen Schlüssel ungültig machen?" : "Alle MCP-Freigaben widerrufen?")) return;
+  $("mcpSave").disabled = $("mcpRevoke").disabled = true;
+  try {
+    const {token} = await api("mcp-access", {method: "POST", body: grants});
+    await loadMcp();
+    $("mcpStatus").textContent = token ? "Jetzt kopieren und sicher aufbewahren. Der Schlüssel wird nur einmal angezeigt." : "Alle Freigaben widerrufen.";
+    if (token && state.tab === "me" && !$("appView").classList.contains("hidden")) {
+      $("mcpKey").value = token;
+      $("mcpKey").classList.remove("hidden");
+      $("mcpKey").select();
+    }
+  } catch (e) { await loadMcp(); $("mcpStatus").textContent = e.message; }
+}
+$("mcpSave").onclick = () => saveMcp(false);
+$("mcpRevoke").onclick = () => saveMcp(true);
