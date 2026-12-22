@@ -63,3 +63,13 @@ def test_newer_database_is_refused(tmp_path):
     c.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 5}")
     with pytest.raises(MigrationError, match="neueren Version"):
         migrate(c)
+
+
+def test_mcp_upgrade_keeps_old_key_without_new_rights(tmp_path):
+    c = _conn(tmp_path / "old.db")
+    for v in range(1, 8):
+        MIGRATIONS[v](c)
+    c.execute("PRAGMA user_version = 7")
+    c.execute("INSERT INTO mcp_grants VALUES(1, 1, 'old', 1, 0)")
+    migrate(c)
+    assert tuple(c.execute("SELECT * FROM mcp_grants").fetchone()) == (1, 1, "old", 1, 0, 0, 0)

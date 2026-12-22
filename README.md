@@ -11,7 +11,7 @@ Ein E-Mail-Programm für IMAP-Konten – als Paket auf der eigenen Synology NAS,
 Mehrere Benutzer, jeder mit seinen eigenen Mailkonten, alle Posteingänge in einer Liste. Wer in DSM angemeldet ist,
 ist es auch hier. Die Mails bleiben auf dem Mailserver, die NAS hält nur einen Zwischenspeicher für schnelles Suchen.
 
-> **Stand:** Version 0.10.0 mit [optionalem MCP-Zugriff](#optionaler-mcp-zugriff) – Mails als PDF und Anhänge direkt auf der NAS ablegen – Lesen und Senden, Adressbuch, Mehrfachauswahl, neue Mails sofort (IMAP IDLE) mit Browser-Benachrichtigung,
+> **Stand:** Version 0.11.0 mit [optionalem MCP-Zugriff](#optionaler-mcp-zugriff) – Mails als PDF und Anhänge direkt auf der NAS ablegen – Lesen und Senden, Adressbuch, Mehrfachauswahl, neue Mails sofort (IMAP IDLE) mit Browser-Benachrichtigung,
 > Löschen/Papierkorb, Verschieben, automatisch gespeicherte Entwürfe, Regeln und **Microsoft 365** (Anmeldung
 > mit Code, OAuth2) – siehe [Fahrplan](#fahrplan).
 
@@ -328,9 +328,27 @@ its own DSM window with single sign-on for DSM users. The user interface is Germ
 ## Optionaler MCP-Zugriff
 
 Unter **Mein Zugang → MCP-Zugriff** kann jeder Benutzer für seine eigenen aktiven Konten
-einzeln **Mails lesen** und **Löschen (Papierkorb)** auswählen. Anfangs ist alles aus.
-Mit jeder der beiden Freigaben darf der Client Kopfzeilen aller synchronisierten Ordner
-suchen, auch von Entwürfen und gesendeten Nachrichten. Die Suche liefert bis zu 30 Treffer.
+einzeln **Mails lesen**, **Mails verschieben**, **Ordner erstellen** und **Löschen (Papierkorb)** auswählen.
+Anfangs ist alles aus. Bestehende Schlüssel erhalten durch das Update keine zusätzlichen Schreibrechte.
+Mit jeder Freigabe darf der Client Kopfzeilen aller synchronisierten Ordner
+suchen, auch von Entwürfen und gesendeten Nachrichten. Die Suche liefert bis zu 30 Treffer pro Seite.
+Wenn der letzte Treffer ein Feld `next_cursor` enthält, diesen Wert als `cursor` zusammen mit
+denselben Filtern (`query`, `account_id`, `folder_id`) an `mail_search` übergeben.
+Die Suche umfasst die synchronisierten Kopfzeilen im eingestellten Abrufzeitraum.
+
+**Ordner organisieren**
+
+- `mail_folders` liefert die Konten und Ordner mit IDs, für die Verschieben oder Anlegen freigegeben ist.
+- `mail_create_folder` legt mit `account_id` und `name` einen Ordner an. Für einen Unterordner zusätzlich
+  die `parent_id` angeben. Pro Aufruf nur einen Namen ohne Pfad verwenden.
+- `mail_move` verschiebt eine `message_id` in den Zielordner `folder_id`. Für `mail_move_bulk` bis zu
+  50 verschiedene `message_ids` aus demselben Quellordner angeben. Alle IDs werden vorab geprüft.
+  Das Ziel muss im selben Konto liegen. Papierkorb, Spam und deren Unterordner sind gesperrt.
+  Der Server muss IMAP MOVE unterstützen. Nach dem Verschieben können sich Nachrichten-IDs ändern.
+  Bei Verbindungsabbruch zuerst Quelle und Ziel prüfen, bevor der Auftrag erneut erteilt wird.
+- Im Client für alle Schreibaktionen eine Bestätigung einstellen. Nach Änderung der Freigaben
+  den neuen Schlüssel im Client hinterlegen und die Werkzeuge neu laden.
+
 Nur Lesen gibt zusätzlich den Text frei (maximal 50.000 Zeichen, ohne Anhänge, ohne Gelesen-Markierung).
 Löschen erlaubt das Verschieben einer einzelnen Mail per IMAP MOVE. Fehlt der Papierkorb
 oder MOVE, stimmt die Ordnerkennung nicht mehr oder liegt die Mail schon im Papierkorb, wird abgebrochen.

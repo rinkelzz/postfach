@@ -173,6 +173,9 @@ class Client:
 
     # --- Ordner ---------------------------------------------------------------
 
+    def create_folder(self, path: str) -> None:
+        self._ok(*self.conn.create(quote(path)), "Ordner anlegen")
+
     def list_folders(self) -> List[Dict]:
         """[{path, name, delimiter, flags}] – ohne Ordner, die man nicht öffnen kann."""
         data = self._ok(*self.conn.list(), "Ordnerliste")
@@ -205,7 +208,7 @@ class Client:
                 continue
             last = path.split(delim)[-1] if delim else path
             out.append({"path": path, "name": utf7_decode(last), "full_name": utf7_decode(path),
-                        "delimiter": delim or "/", "flags": flags})
+                        "delimiter": delim or "/", "flat": not delim, "flags": flags})
         return out
 
     def select(self, path: str, readonly: bool = True) -> Tuple[int, int]:
