@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.11.0] – 2026-12-22
+
+### Neu
+- Unter **Mein Zugang → MCP-Zugriff** pro Konto getrennt das Verschieben von Mails und das Erstellen von Ordnern freigeben. Beide Rechte sind nach dem Update ausgeschaltet.
+- Ordner auflisten, Unterordner erstellen und bis zu 50 Mails aus einem Quellordner im selben Konto verschieben. Verschieben erfordert IMAP MOVE. Der Papierkorb bleibt der Löschfunktion vorbehalten.
+- MCP-Suche nach Konto und Ordner filtern und weitere Seiten mit jeweils bis zu 30 Treffern abrufen.
+
 ## [0.10.0] – 2026-12-22
 
 ### Neu

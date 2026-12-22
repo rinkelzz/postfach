@@ -607,20 +607,23 @@ async function loadMcp() {
       <fieldset data-mcp="${a.id}"><legend>${esc(a.email)}</legend>
         <div class="row">
           <label><input type="checkbox" class="mcpRead" ${a.can_read ? "checked" : ""}> Mails lesen</label>
+          <label><input type="checkbox" class="mcpMove" ${a.can_move ? "checked" : ""}> Mails verschieben</label>
+          <label><input type="checkbox" class="mcpCreate" ${a.can_create ? "checked" : ""}> Ordner erstellen</label>
           <label><input type="checkbox" class="mcpTrash" ${a.can_trash ? "checked" : ""}> Löschen (Papierkorb)</label>
         </div>
       </fieldset>`).join("");
     $("mcpSave").disabled = !accounts.length;
-    $("mcpRevoke").disabled = !accounts.some(a => a.can_read || a.can_trash);
+    $("mcpRevoke").disabled = !accounts.some(a => a.can_read || a.can_trash || a.can_move || a.can_create);
     if (!accounts.length) $("mcpStatus").textContent = "Keine aktiven Mailkonten.";
   } catch (e) { $("mcpStatus").textContent = e.message; }
 }
 
 async function saveMcp(revoke) {
   const grants = revoke ? [] : Array.from(document.querySelectorAll("[data-mcp]"), box => ({
+    move: box.querySelector(".mcpMove").checked, create: box.querySelector(".mcpCreate").checked,
     account_id: Number(box.dataset.mcp), read: box.querySelector(".mcpRead").checked,
     trash: box.querySelector(".mcpTrash").checked
-  })).filter(g => g.read || g.trash);
+  })).filter(g => g.read || g.trash || g.move || g.create);
   if (!confirm(grants.length ? "Freigaben übernehmen und bisherigen Schlüssel ungültig machen?" : "Alle MCP-Freigaben widerrufen?")) return;
   $("mcpSave").disabled = $("mcpRevoke").disabled = true;
   try {

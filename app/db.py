@@ -248,6 +248,11 @@ def _m7_mcp(conn: sqlite3.Connection) -> None:
         BEGIN DELETE FROM mcp_grants WHERE owner_id=OLD.id; END""")
 
 
+def _m8_mcp_folders(conn: sqlite3.Connection) -> None:
+    conn.execute("ALTER TABLE mcp_grants ADD COLUMN can_move INTEGER NOT NULL DEFAULT 0")
+    conn.execute("ALTER TABLE mcp_grants ADD COLUMN can_create INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _m1_basis,
     2: _m2_mail,
@@ -256,6 +261,7 @@ MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {
     5: _m5_adressbuch,
     6: _m6_ablage,
     7: _m7_mcp,
+    8: _m8_mcp_folders,
 }
 SCHEMA_VERSION = max(MIGRATIONS)
 

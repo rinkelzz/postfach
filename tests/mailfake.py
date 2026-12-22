@@ -50,6 +50,10 @@ class FakeClient:
     def close(self):
         pass
 
+    def create_folder(self, path):
+        assert path not in self.server.folders
+        self.server.folders[path] = {"flags": set(), "uidvalidity": 1, "next": 1, "msgs": {}}
+
     def list_folders(self):
         out = []
         for path, f in self.server.folders.items():
