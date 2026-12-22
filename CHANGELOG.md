@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.10.0] – 2026-12-22
+
+### Neu
+- Unter **Mein Zugang → MCP-Zugriff** lassen sich Lesen und Verschieben in den Papierkorb für jedes eigene Mailkonto einzeln freigeben. Beide Rechte sind zunächst ausgeschaltet.
+- Jede Freigabe erlaubt die Suche in Kopfzeilen aller synchronisierten Ordner. Lesen ruft den Text ohne Änderung des Gelesen-Status ab. Löschen erfordert IMAP MOVE und einen Papierkorb. Endgültiges Löschen ist über MCP ausgeschlossen.
+- Der persönliche Schlüssel lässt sich widerrufen. Aufrufe werden protokolliert. Die Verbindung erfordert einen MCP-Client mit Bearer-Unterstützung oder ein authentifiziertes Gateway.
+
 ## [0.9.0] – 2026-12-07
 
 ### Neu

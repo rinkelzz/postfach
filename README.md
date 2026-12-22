@@ -11,7 +11,7 @@ Ein E-Mail-Programm für IMAP-Konten – als Paket auf der eigenen Synology NAS,
 Mehrere Benutzer, jeder mit seinen eigenen Mailkonten, alle Posteingänge in einer Liste. Wer in DSM angemeldet ist,
 ist es auch hier. Die Mails bleiben auf dem Mailserver, die NAS hält nur einen Zwischenspeicher für schnelles Suchen.
 
-> **Stand:** Version 0.9 – Mails als PDF und Anhänge direkt auf der NAS ablegen – Lesen und Senden, Adressbuch, Mehrfachauswahl, neue Mails sofort (IMAP IDLE) mit Browser-Benachrichtigung,
+> **Stand:** Version 0.10.0 mit [optionalem MCP-Zugriff](#optionaler-mcp-zugriff) – Mails als PDF und Anhänge direkt auf der NAS ablegen – Lesen und Senden, Adressbuch, Mehrfachauswahl, neue Mails sofort (IMAP IDLE) mit Browser-Benachrichtigung,
 > Löschen/Papierkorb, Verschieben, automatisch gespeicherte Entwürfe, Regeln und **Microsoft 365** (Anmeldung
 > mit Code, OAuth2) – siehe [Fahrplan](#fahrplan).
 
